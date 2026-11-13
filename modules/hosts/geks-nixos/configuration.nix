@@ -45,15 +45,9 @@ _: {
 
     # System defaults leave the user's mimeapps.list writable for "Open With".
     xdg.mime.defaultApplications = let
-      zen = ["zen-beta.desktop"];
       gwenview = ["org.kde.gwenview.desktop"];
       okular = ["org.kde.okular.desktop"];
     in {
-      "text/html" = zen;
-      "x-scheme-handler/http" = zen;
-      "x-scheme-handler/https" = zen;
-      "x-scheme-handler/about" = zen;
-      "x-scheme-handler/unknown" = zen;
       "image/png" = gwenview;
       "image/jpeg" = gwenview;
       "image/jpg" = gwenview;

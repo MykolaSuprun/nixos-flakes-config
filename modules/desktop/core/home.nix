@@ -9,7 +9,9 @@
     options.myconf.desktop.enable = lib.mkEnableOption "desktop apps";
     config = lib.mkIf config.myconf.desktop.enable {
       home.sessionVariables = let
-        zen = "${inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.beta}/bin/zen";
+        # Wrapped HM package's real binary (`zen-beta`; the package ships no
+        # `zen`), so $BROWSER tracks the package and can't dangle.
+        zen = lib.getExe config.programs.zen-browser.finalPackage;
       in {
         NIXOS_OZONE_WL = "1";
         APP2UNIT_SLICES = "a=app-graphical.slice b=background-graphical.slice s=session-graphical.slice";

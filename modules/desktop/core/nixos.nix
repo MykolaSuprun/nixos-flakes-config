@@ -8,6 +8,20 @@ _: {
     options.myconf.nixos.desktop.enable = lib.mkEnableOption "gaming and desktop apps";
     config = lib.mkIf config.myconf.nixos.desktop.enable {
       qt.enable = true;
+      # Zen is the default browser on every desktop host (xdg-open, portals,
+      # Hyprland binds). System-level defaults keep the user's mimeapps.list
+      # writable for "Open With"; the id matches the HM zen-browser module's
+      # desktop entry. $BROWSER is set in modules/desktop/core/home.nix.
+      xdg.mime.defaultApplications = let
+        zen = ["zen-beta.desktop"];
+      in {
+        "text/html" = zen;
+        "application/xhtml+xml" = zen;
+        "x-scheme-handler/http" = zen;
+        "x-scheme-handler/https" = zen;
+        "x-scheme-handler/about" = zen;
+        "x-scheme-handler/unknown" = zen;
+      };
       services.hardware = {
         bolt.enable = true;
       };

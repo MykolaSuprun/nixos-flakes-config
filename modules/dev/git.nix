@@ -35,9 +35,12 @@ _: {
 
           github.user = "MykolaSuprun";
 
-          # Use the default browser (resolved from $BROWSER) for git's web-based
-          # commands like `git instaweb` and `git help --web`.
-          web.browser = ''"$(basename "$BROWSER")"'';
+          # Use the default browser ($BROWSER, a full path to Zen) for git's web-based
+          # commands like `git instaweb` and `git help --web`. A custom tool
+          # name whose cmd is evaluated by the shell at run time avoids needing
+          # the binary on PATH.
+          web.browser = "default";
+          browser.default.cmd = ''"''${BROWSER:-xdg-open}"'';
           help.format = "web";
 
           color.ui = "auto";
