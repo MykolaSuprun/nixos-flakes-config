@@ -493,7 +493,7 @@
             "Logout" = "uwsm stop"
 
             [shortcuts_menu.entries.Utilities]
-            "Clipboard history" = "ghostty --class=com.mitchellh.ghostty.clipboard -e clipse"
+            "Clipboard history" = "cliphist-pick"
             "Volume control" = "pypr toggle volume"
             "File manager" = "uwsm app -- ghostty -e yazi"
             "Wallpaper cycle" = "pypr wall next"

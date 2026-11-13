@@ -132,10 +132,6 @@
         };
       };
       configFile = {
-        clipse = {
-          source = ../../../dotfiles/clipse;
-          recursive = true;
-        };
         "freerdp/sdl-freerdp.json".source = ../../../dotfiles/freerdp/sdl-freerdp.json;
         # Default terminal for xdg-terminal-exec.
         "xdg-terminals.list".text = "com.mitchellh.ghostty.desktop\n";

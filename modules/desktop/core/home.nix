@@ -35,6 +35,13 @@
         '';
       };
 
+      # Watches the clipboard (text + images) into cliphist's database; bound to
+      # the UWSM Hyprland target like the other session services.
+      services.cliphist = {
+        enable = true;
+        systemdTargets = ["wayland-session@hyprland.desktop.target"];
+      };
+
       programs = {
         zen-browser = {
           enable = true;
@@ -205,7 +212,14 @@
 
         ddcutil # monitor management
 
-        clipse
+        # Clipboard history picker (cliphist store is fed by services.cliphist).
+        (writeShellApplication {
+          name = "cliphist-pick";
+          runtimeInputs = [cliphist rofi wl-clipboard];
+          text = ''
+            cliphist list | rofi -dmenu -p "Clipboard" | cliphist decode | wl-copy
+          '';
+        })
         pkgs.kdePackages.qttools
         krita-unwrapped
 

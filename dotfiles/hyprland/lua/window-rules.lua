@@ -92,7 +92,6 @@ hl.window_rule({ match = { class = "^(com\\.saivert\\.pwvucontrol)$" }, float = 
 local priority = {
 	{ match = { class = "^(org\\.kde\\.ksecretd)$" } },
 	{ match = { class = "^(nm-applet)$" } },
-	{ match = { class = "^(com\\.mitchellh\\.ghostty\\.clipboard)$" }, size = { 800, 560 } },
 }
 
 for _, entry in ipairs(priority) do

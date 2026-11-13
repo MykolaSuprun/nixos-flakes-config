@@ -28,11 +28,7 @@ hl.bind(mod .. " + CTRL + S", hl.dsp.exec_cmd("pypr toggle volume"), { descripti
 hl.bind(mod .. " + N", hl.dsp.exec_cmd("notification-panel-toggle"), { description = "Toggle notification panel" })
 hl.bind(mod .. " + E", hl.dsp.exec_cmd(filemanager), { description = "Open file manager" })
 hl.bind(mod .. " + C", hl.dsp.exec_cmd("rofi -show binds"), { description = "Open keybind cheatsheet" })
-hl.bind(
-	mod .. " + SHIFT + C",
-	hl.dsp.exec_cmd("uwsm app -- ghostty --class=com.mitchellh.ghostty.clipboard -e clipse"),
-	{ description = "Open clipboard manager" }
-)
+hl.bind(mod .. " + SHIFT + C", hl.dsp.exec_cmd("cliphist-pick"), { description = "Open clipboard manager" })
 
 hl.bind(mod .. " + SHIFT + SPACE", hl.dsp.exec_cmd("hypr-layout-picker"))
 hl.bind(mod .. " + V", hl.dsp.exec_cmd("qs-flow widget gpu"), { description = "GPU Runner (qs-flow widget)" })

@@ -1,6 +1,5 @@
 hl.on("hyprland.start", function()
 	-- Services & Background Daemons
-	hl.exec_cmd("uwsm app -s b -- clipse -listen")
 	hl.exec_cmd("uwsm app -s b -- vivaldi", { workspace = "1 silent" })
 
 	-- Regular Workspaces (Launched Silently via Workspace Flag)
