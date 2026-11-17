@@ -449,7 +449,11 @@ hl.bind(mod .. " + SHIFT + 0", hl.dsp.window.move({ workspace = 10 }), { descrip
 -- Launchers
 hl.bind("ALT + SPACE", hl.dsp.exec_cmd("qs-flow-open commandPalette"), { description = "Open qs-flow command palette" })
 hl.bind("ALT + SHIFT + SPACE", hl.dsp.exec_cmd(menu), { description = "Open Rofi application launcher" })
-hl.bind(mod .. " + CTRL + SPACE", hl.dsp.exec_cmd("hyprlauncher"), { description = "Open Hypr launcher" })
+hl.bind(
+	mod .. " + CTRL + SPACE",
+	hl.dsp.send_shortcut({ mods = "", key = "Menu" }),
+	{ description = "Open focused context menu" }
+)
 hl.bind(
 	mod .. " + CTRL + T",
 	hl.dsp.exec_cmd("uwsm app -- ghostty --class=com.mitchellh.ghostty.specialisation -e specialisation-picker"),
