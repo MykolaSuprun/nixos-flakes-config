@@ -7,6 +7,72 @@
     ...
   }: let
     liveLinks = import ../../../lib/live-links.nix {inherit lib;};
+    monitorProfileFormat = pkgs.formats.json {};
+    monitorProfile =
+      if builtins.isAttrs config.hyprconf.monitorProfile
+      then config.hyprconf.monitorProfile
+      else {};
+    monitorRecords =
+      lib.filterAttrs (name: _: builtins.elem name ["primary" "secondary"]) monitorProfile
+      // (
+        if builtins.isAttrs (monitorProfile.monitors or {})
+        then monitorProfile.monitors or {}
+        else {}
+      );
+    monitorIdentities = lib.mapAttrs (_: record:
+      if builtins.isAttrs record && builtins.isString (record.selector or null)
+      then builtins.hashString "sha256" (lib.strings.trim record.selector)
+      else "")
+    monitorRecords;
+    ownedMonitorFields = ["output" "disabled" "mode" "position" "scale" "transform" "bitdepth" "vrr"];
+    validMonitorExtras = record:
+      builtins.isAttrs record
+      && builtins.isAttrs (record.hyprland or {})
+      && lib.all (key: !(builtins.elem key ownedMonitorFields)) (builtins.attrNames (record.hyprland or {}));
+    validConnector = value:
+      builtins.isString value && builtins.match "[A-Za-z][A-Za-z0-9_-]{0,63}" value != null;
+    validSelector = value:
+      builtins.isString value
+      && builtins.stringLength value <= 256
+      && builtins.match "[^[:cntrl:]]+" value != null
+      && (validConnector value || (lib.hasPrefix "desc:" value && lib.strings.trim (lib.removePrefix "desc:" value) != ""));
+    validMonitorPath = path:
+      validMonitorExtras path
+      && !(path ? selector)
+      && (!(path ? connector) || validConnector path.connector)
+      && (!(path ? connectorType) || builtins.isString path.connectorType);
+    validMonitorDevice = device:
+      builtins.isAttrs device && builtins.isString (device.name or null) && device.name != "";
+    validMonitorRecord = role: record:
+      validMonitorExtras record
+      && (!(record ? selector) || validSelector record.selector)
+      && (!(record ? connector) || validConnector record.connector)
+      && builtins.isList (record.devices or [])
+      && lib.all validMonitorDevice (record.devices or [])
+      && (
+        if record ? inputs
+        then
+          builtins.isAttrs record.inputs
+          && builtins.attrNames record.inputs != []
+          && lib.all (path: validMonitorPath path && ((record ? selector) || (path ? connector))) (builtins.attrValues record.inputs)
+          && (
+            let
+              fallback =
+                if role == "primary"
+                then "dp-1"
+                else builtins.head (builtins.attrNames record.inputs);
+              selected = record.defaultInput or fallback;
+            in
+              builtins.isString selected && builtins.hasAttr selected record.inputs
+          )
+        else !(record ? defaultInput) && ((record ? selector) || (record ? connector))
+      );
+    validMonitorProfile =
+      (monitorProfile.schemaVersion or 1)
+      == 1
+      && builtins.isAttrs (monitorProfile.monitors or {})
+      && lib.all (name: validConnector name && !(builtins.elem name ["primary" "secondary"] && builtins.hasAttr name monitorProfile)) (builtins.attrNames (monitorProfile.monitors or {}))
+      && lib.all (valid: valid) (lib.mapAttrsToList validMonitorRecord monitorRecords);
 
     hyprSrcPath = "${config.home.sessionVariables.NIXOS_CONF_DIR}/dotfiles/hyprland";
     hyprTargetPath = "~/.config/hypr";
@@ -165,6 +231,11 @@
     imports = [inputs.hyprland.homeManagerModules.default];
     options = {
       hyprconf = {
+        monitorProfile = lib.mkOption {
+          inherit (monitorProfileFormat) type;
+          default = {};
+          description = "Declarative physical-monitor roles, selectors, connection paths and layouts shared by Hyprland and qs-flow. Optional record/path hyprland attributes and record devices retain compositor-specific settings. Empty profiles leave unknown hosts on automatic discovery.";
+        };
         target = lib.mkOption {
           type = lib.types.nullOr (lib.types.enum ["geks-zenbook" "geks-nixos"]);
           default = osConfig.hyprconf.target;
@@ -187,6 +258,23 @@
       };
     };
     config = lib.mkIf config.hyprconf.hyprland.enable {
+      assertions = [
+        {
+          assertion = builtins.isAttrs config.hyprconf.monitorProfile;
+          message = "hyprconf.monitorProfile must be an object of declarative monitor roles.";
+        }
+        {
+          assertion = validMonitorProfile;
+          message = "Monitor profiles must use schemaVersion 1, valid physical selectors/paths and existing default inputs; compositor extras cannot override owned fields or define per-input selectors.";
+        }
+      ];
+      xdg.configFile."hypr/monitor-profile.lua" = {
+        text = ''
+          -- Generated from hyprconf.monitorProfile; edit the host's Nix definition.
+          return ${lib.generators.toLua {multiline = true;} (monitorProfile // {_identities = monitorIdentities;})}
+        '';
+        onChange = hyprlandLiveReload;
+      };
       # Symlink Lua config files from flake repo into ~/.config/hypr for live
       # editing. Both the lua/ directory and the entry-point symlink go through
       # mkLiveLinks (atomic ln -sfn, collision-guarded, self-pruning); each

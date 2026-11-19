@@ -18,6 +18,12 @@
         lib.nameValuePair "nixos-${name}" cfg.config.system.build.toplevel)
       self.nixosConfigurations
       // {
+        monitor-profile = pkgs.runCommand "monitor-profile-check" {nativeBuildInputs = [pkgs.lua];} ''
+          lua ${../../scripts/test-monitor-profile.lua} \
+            ${../../dotfiles/hyprland/lua/monitors.lua} \
+            ${../../dotfiles/hyprland/lua/workspaces.lua}
+          touch $out
+        '';
         live-links = let
           liveLinks = import ../../lib/live-links.nix {inherit lib;};
           instance = liveLinks.mkLiveLinks {

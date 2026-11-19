@@ -27,6 +27,10 @@
           target = "wayland-session@hyprland.desktop.target";
           restartIfChanged = true;
         };
+        displays = lib.mkIf config.hyprconf.hyprland.enable {
+          enable = true;
+          configuration = config.hyprconf.monitorProfile;
+        };
 
         # Immutable BASE settings (nix store). The shell merges the dynamic layer
         # (~/.config/qs-flow/settings.json) ON TOP of these, so anything here is a

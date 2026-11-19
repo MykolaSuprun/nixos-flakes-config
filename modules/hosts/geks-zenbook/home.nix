@@ -42,6 +42,31 @@
     };
 
     hyprconf = {
+      monitorProfile = {
+        schemaVersion = 1;
+        primary = {
+          label = "Samsung OLED";
+          selector = "desc:Samsung Display Corp. 0x4190";
+          mode = "2880x1800@120";
+          position = "0x0";
+          scale = 1.5;
+          bitdepth = 10;
+        };
+        secondary = {
+          label = "BOE secondary panel";
+          selector = "desc:BOE 0x0A8D";
+          mode = "2880x864@120";
+          position = "0x1200";
+          scale = 1.5;
+          bitdepth = 10;
+          hyprland = {
+            cm = "hdr";
+            sdrbrightness = 1.4;
+            sdrsaturation = 1.0;
+          };
+          devices = [{name = "ILTouch0001:00 222A:0001";}];
+        };
+      };
       noctalia.enable = true;
       hyprland.enable = true;
       hypridle.oledOptimized = true;

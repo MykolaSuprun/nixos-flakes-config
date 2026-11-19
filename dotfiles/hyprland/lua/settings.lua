@@ -1,6 +1,11 @@
 local colors = require("lua/colors")
 
 hl.config({
+	xwayland = {
+		-- Reserve the display in both X11 transports so Xvfb cannot steal it.
+		-- Takes effect when XWayland starts in the next desktop session.
+		create_abstract_socket = true,
+	},
 	general = {
 		allow_tearing = true,
 		border_size = 4,

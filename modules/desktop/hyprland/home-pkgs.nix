@@ -340,7 +340,7 @@ _: {
     notification_toggle = pkgs.writeShellScriptBin "notification-panel-toggle" ''
       exec swaync-client -t
     '';
-    # Toggle Hyprland monitors on/off at runtime without editing the config.
+    # qs-flow owns boot-scoped roles when enabled; other shells keep their picker.
     # Persists the disabled state in $XDG_STATE_HOME/hypr/monitor-state, which the
     # host-specific monitors.lua reads at startup, so toggles survive restarts.
     # Usage:
@@ -349,8 +349,19 @@ _: {
     #   monitor-toggle secondary  toggle secondary monitor directly (geks-nixos)
     monitor_toggle = pkgs.writeShellApplication {
       name = "monitor-toggle";
-      runtimeInputs = [pkgs.jq pkgs.gnused pkgs.libnotify];
+      runtimeInputs =
+        [pkgs.jq pkgs.gnused pkgs.libnotify]
+        ++ lib.optional config.myconf.qs-flow.enable config.programs.qs-flow.package;
       text = ''
+        if ${lib.boolToString config.myconf.qs-flow.enable}; then
+          case "''${1:-}" in
+            main|primary) exec qs-flow-displays toggle primary ;;
+            secondary) exec qs-flow-displays toggle secondary ;;
+            "") exec qs-flow-open displays ;;
+            *) printf '%s\n' "Usage: monitor-toggle [main|primary|secondary]" >&2; exit 2 ;;
+          esac
+        fi
+
         IS_GEKS_NIXOS=${lib.boolToString (config.hyprconf.target == "geks-nixos")}
 
         STATE_DIR="''${XDG_STATE_HOME:-$HOME/.local/state}/hypr"

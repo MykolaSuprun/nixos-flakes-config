@@ -105,6 +105,45 @@
     };
 
     hyprconf = {
+      monitorProfile = {
+        schemaVersion = 1;
+        primary = {
+          label = "ASUS VG34V";
+          selector = "desc:ASUSTek COMPUTER INC ASUS VG34V";
+          defaultInput = "dp-1";
+          ddc = {
+            model = "ASUS VG34V";
+            mfg = "AUS";
+          };
+          inputs = {
+            "dp-1" = {
+              connector = "DP-1";
+              connectorType = "DP";
+              mode = "3440x1440@165";
+              position = "0x0";
+              scale = 1;
+              bitdepth = 10;
+            };
+            "hdmi-1" = {
+              connector = "HDMI-A-2";
+              connectorType = "HDMI-A";
+              mode = "3440x1440@99.98";
+              position = "0x0";
+              scale = 1;
+              bitdepth = 8;
+            };
+          };
+        };
+        secondary = {
+          label = "ARZOPA";
+          selector = "desc:GWD ARZOPA 0x48310206";
+          connector = "DP-5";
+          mode = "2560x1600@60";
+          position = "704x1440";
+          scale = 1.6;
+          bitdepth = 10;
+        };
+      };
       noctalia.enable = false;
       hyprland = {
         enable = true;
