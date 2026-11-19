@@ -655,11 +655,11 @@
         "xdph": "xdph"
       },
       "locked": {
-        "lastModified": 1795106254,
-        "narHash": "sha256-mZ3HOZXL6SZ+nl+IqFym+ZZQxKfhJOgE0e4UlbYf390=",
+        "lastModified": 1795113678,
+        "narHash": "sha256-853fTOkW5c3kLRMd49WcK/jMkPtM4PLbNo+QLA/koTw=",
         "owner": "hyprwm",
         "repo": "Hyprland",
-        "rev": "49b566a9780413a2498b7e8b925337ddb41a41a7",
+        "rev": "489b111974fc1ecf7f4cd84e7d995ce84804e11e",
         "type": "github"
       },
       "original": {
@@ -1385,11 +1385,11 @@
         "nixpkgs": "nixpkgs_11"
       },
       "locked": {
-        "lastModified": 1795104329,
-        "narHash": "sha256-0tgFAeyHko1Xv0VQwDagyHN+h1epB+dxlHnh+VFTuVk=",
+        "lastModified": 1795109055,
+        "narHash": "sha256-aYa8thBtObLfwM29BtpqnV+fs+1JUnkb0EDliLmJwCg=",
         "owner": "noctalia-dev",
         "repo": "noctalia",
-        "rev": "d9483363739a33c56e51ee46db8e4238fdf655df",
+        "rev": "6bc8abe9250575a15b1b3b88d993906551fcacf0",
         "type": "github"
       },
       "original": {
@@ -1500,11 +1500,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795043529,
-        "narHash": "sha256-P0lG+UapZtP7pyrJpyfe2/GxNy0dfAUzPirTfa9431k=",
+        "lastModified": 1795116454,
+        "narHash": "sha256-L66q86oH3oJ0Uo0PpB85H0m/E2FsRyiao16iSDU911s=",
         "ref": "refs/heads/main",
-        "rev": "e0551cd893f0a8761894a97a2a9e6092a9ade376",
-        "revCount": 171,
+        "rev": "0b16aea99d56277e5464afecffc48fa17a82c5d9",
+        "revCount": 172,
         "type": "git",
         "url": "ssh://git@gitlab.com/nix-private/qs-flow.git"
       },
