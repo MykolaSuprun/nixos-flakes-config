@@ -44,6 +44,12 @@
         systemdTargets = ["wayland-session@hyprland.desktop.target"];
       };
 
+      # Home Manager's generic watcher overlaps its dedicated image watcher.
+      systemd.user.services.cliphist.Service.ExecStart = let
+        cfg = config.services.cliphist;
+      in
+        lib.mkForce "${lib.getExe' cfg.clipboardPackage "wl-paste"} --type text --watch ${lib.getExe cfg.package} ${lib.escapeShellArgs cfg.extraOptions} store";
+
       programs = {
         zen-browser = {
           enable = true;
@@ -214,13 +220,20 @@
 
         ddcutil # monitor management
 
-        # Clipboard history picker (cliphist store is fed by services.cliphist).
         (writeShellApplication {
           name = "cliphist-pick";
-          runtimeInputs = [cliphist rofi wl-clipboard];
-          text = ''
-            cliphist list | rofi -dmenu -p "Clipboard" | cliphist decode | wl-copy
-          '';
+          runtimeInputs =
+            if config.myconf.qs-flow.enable
+            then [config.programs.qs-flow.package]
+            else [cliphist rofi wl-clipboard];
+          text =
+            if config.myconf.qs-flow.enable
+            then ''
+              exec qs-flow-open clipboard
+            ''
+            else ''
+              cliphist list | rofi -dmenu -p "Clipboard" | cliphist decode | wl-copy
+            '';
         })
         pkgs.kdePackages.qttools
         krita-unwrapped
