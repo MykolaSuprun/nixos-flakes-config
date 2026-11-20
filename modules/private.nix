@@ -6,6 +6,7 @@
   private = inputs.nixconf-private;
 in {
   flake.modules.nixos.private.imports = [
+    (private.nixosModules.default or {})
     # Local LLM stack (ollama + open-webui). ComfyUI and llm-tools are NOT gated
     # by an enable flag upstream, so the hosts that want them import them.
     private.nixosModules.llm
