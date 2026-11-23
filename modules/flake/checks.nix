@@ -18,6 +18,12 @@
         lib.nameValuePair "nixos-${name}" cfg.config.system.build.toplevel)
       self.nixosConfigurations
       // {
+        x11-recovery = pkgs.runCommand "hyprland-x11-recovery-check" {nativeBuildInputs = [pkgs.python3];} ''
+          cp ${../../scripts/hyprland-x11-recover.py} hyprland-x11-recover.py
+          cp ${../../scripts/test-hyprland-x11-recover.py} test-hyprland-x11-recover.py
+          python3 -B test-hyprland-x11-recover.py
+          touch $out
+        '';
         monitor-profile = pkgs.runCommand "monitor-profile-check" {nativeBuildInputs = [pkgs.lua];} ''
           lua ${../../scripts/test-monitor-profile.lua} \
             ${../../dotfiles/hyprland/lua/monitors.lua} \
