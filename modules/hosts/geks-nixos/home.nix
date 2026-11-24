@@ -2,50 +2,54 @@
 # Shared user settings: modules/users/mykolas.nix.
 {inputs, ...}: {
   configurations.nixos.geks-nixos.home = {
+    config,
+    osConfig,
     pkgs,
     lib,
     ...
   }: let
+    gamingMonitor = config.hyprconf.monitorProfile.primary.selector;
     gamingGpuId = "1002:744c"; # RX 7900 XTX
     gamingGpuEnv = ''
       export DRI_PRIME=${lib.escapeShellArg gamingGpuId}
       export MESA_VK_DEVICE_SELECT=${lib.escapeShellArg "${gamingGpuId}!"}
     '';
+    steam = lib.getExe osConfig.programs.steam.package;
     steam-dgpu = pkgs.writeShellScript "steam-dgpu" ''
       ${gamingGpuEnv}
-      exec ${pkgs.steam}/bin/steam "$@"
+      exec ${steam} "$@"
     '';
-    # NOTE (2026-09-11): --mangoapp REMOVED — mangoapp 0.8.4 is X11-only and
-    # segfaults (XInternAtom on NULL Display) under gamescope --expose-wayland;
-    # gamescope's reaper respawns it ~1/sec (96k coredumps/day observed).
-    steam-gamescope = let
-      gamescopeArgs = [
-        "--adaptive-sync"
-        "--hdr-enabled"
-        "--hdr-itm-enable"
-        "--rt"
-        "--force-grab-cursor"
-        "--steam"
-        "--xwayland-count"
-        "2"
-        "--expose-wayland"
-        "--prefer-vk-device"
-        gamingGpuId
-        "-W"
-        "3440"
-        "-H"
-        "1440"
-        "-r"
-        "165"
-        "-f"
-      ];
-    in
-      pkgs.writeShellScriptBin "steam-gamescope" ''
+    steam-gamescope = pkgs.writeShellApplication {
+      name = "steam-gamescope";
+      runtimeInputs = [osConfig.programs.hyprland.package pkgs.jq];
+      text = ''
         ${gamingGpuEnv}
-        export DXVK_HDR=1
-        export ENABLE_GAMESCOPE_WSI=1
-        exec ${pkgs.gamescope}/bin/gamescope ${lib.escapeShellArgs gamescopeArgs} -- ${steam-dgpu}
+
+        # Seed the virtual displays with the active input's mode. The ASUS runs
+        # at different refresh rates over DisplayPort and HDMI.
+        mode_args=()
+        if IFS=$'\t' read -r width height refresh < <(
+          hyprctl -j monitors | jq -r --arg primary ${lib.escapeShellArg (lib.removePrefix "desc:" gamingMonitor)} '
+            (first(.[] | select(.description | startswith($primary))) // first(.[] | select(.focused)))
+            // empty | [.width, .height, (.refreshRate | round)] | @tsv
+          '
+        ); then
+          mode_args=(
+            --output-width "$width" --output-height "$height"
+            --nested-width "$width" --nested-height "$height" --nested-refresh "$refresh"
+          )
+        fi
+
+        # Prefer XWayland for SDL games, where Gamescope's Vulkan layer exposes HDR.
+        # Launching MangoApp here causes a respawn loop with --expose-wayland.
+        exec ${lib.getExe osConfig.programs.gamescope.package} \
+          --backend wayland --fullscreen --adaptive-sync --hdr-enabled \
+          --steam --xwayland-count 2 --expose-wayland \
+          --prefer-vk-device ${lib.escapeShellArg gamingGpuId} "''${mode_args[@]}" -- \
+          ${lib.getExe' pkgs.coreutils "env"} ENABLE_GAMESCOPE_WSI=1 DXVK_HDR=1 SDL_VIDEODRIVER=x11 \
+          ${steam} -gamepadui -pipewire-dmabuf "$@"
       '';
+    };
   in {
     myconf = {
       shell.enable = true;
@@ -155,19 +159,29 @@
     home.sessionVariables.STEAM_EXTRA_COMPAT_TOOLS_PATHS = "$HOME/.steam/root/compatibilitytools.d";
     home.stateVersion = "24.11";
 
+    wayland.windowManager.hyprland.extraConfig = lib.mkAfter ''
+      hl.window_rule({
+        match = { class = "^gamescope$" },
+        monitor = ${lib.generators.toLua {} gamingMonitor},
+        fullscreen = true,
+        immediate = false,
+      })
+    '';
+
     xdg = {
       desktopEntries.steam = {
         name = "Steam";
         genericName = "Game Store";
-        comment = "Steam powered by Gamescope (3440x1440@165 HDR VRR)";
-        exec = "${steam-gamescope}/bin/steam-gamescope";
+        comment = "Launch Steam Big Picture in fullscreen Gamescope";
+        exec = "${lib.getExe osConfig.programs.uwsm.package} app -s a -- ${lib.getExe steam-gamescope} %U";
         icon = "steam";
         categories = ["Game"];
+        mimeType = ["x-scheme-handler/steam" "x-scheme-handler/steamlink"];
         type = "Application";
         terminal = false;
         actions.normal = {
           name = "Launch without Gamescope";
-          exec = "${steam-dgpu}";
+          exec = "${lib.getExe osConfig.programs.uwsm.package} app -s a -- ${steam-dgpu}";
         };
       };
       configFile = {

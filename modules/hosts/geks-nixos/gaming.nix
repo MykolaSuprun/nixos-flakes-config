@@ -6,6 +6,9 @@ _: {
     lib,
     ...
   }: {
+    # Steam's Vulkan clients need the Gamescope layer in both architectures.
+    programs.gamescope.enableWsi = true;
+
     services = {
       displayManager.sessionPackages = [
         (pkgs.writeTextFile {
