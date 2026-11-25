@@ -8,7 +8,9 @@
     lib,
     ...
   }: let
-    gamingMonitor = config.hyprconf.monitorProfile.primary.selector;
+    gamingDisplay = config.hyprconf.monitorProfile.primary;
+    gamingMonitor = gamingDisplay.selector;
+    gamingResolution = lib.head (lib.splitString "@" gamingDisplay.inputs.${gamingDisplay.defaultInput}.mode);
     gamingGpuId = "1002:744c"; # RX 7900 XTX
     gamingGpuEnv = ''
       export DRI_PRIME=${lib.escapeShellArg gamingGpuId}
@@ -21,19 +23,52 @@
     '';
     steam-gamescope = pkgs.writeShellApplication {
       name = "steam-gamescope";
-      runtimeInputs = [osConfig.programs.hyprland.package pkgs.jq];
+      runtimeInputs = [osConfig.programs.hyprland.package pkgs.jq config.programs.qs-flow.package];
       text = ''
         ${gamingGpuEnv}
 
-        # Seed the virtual displays with the active input's mode. The ASUS runs
-        # at different refresh rates over DisplayPort and HDMI.
+        display_mode() {
+          hyprctl -j monitors | jq -r \
+            --arg primary ${lib.escapeShellArg (lib.removePrefix "desc:" gamingMonitor)} \
+            --arg native ${lib.escapeShellArg gamingResolution} '
+              def is_primary: (.description // "") | startswith($primary);
+              def highest($size):
+                ($size + "@") as $prefix
+                | [.availableModes[]? | select(startswith($prefix))
+                   | ltrimstr($prefix) | rtrimstr("Hz") | tonumber?]
+                | max | select(. > 0) | {size: $size, rate: .};
+
+              (first(.[] | select(is_primary)) // first(.[] | select(.focused))) // empty
+              | select(.width > 0 and .height > 0 and .refreshRate > 0)
+              | "\(.width)x\(.height)" as $current_size
+              | ((if is_primary then highest($native) else empty end) // highest($current_size) // null) as $best
+              | [.name, .width, .height, (.refreshRate | round),
+                 (if $best != null and ($best.size != $current_size or $best.rate > .refreshRate + 0.01)
+                  then "\($best.size)@\($best.rate)" else "-" end)] | @tsv
+            '
+        }
+
         mode_args=()
-        if IFS=$'\t' read -r width height refresh < <(
-          hyprctl -j monitors | jq -r --arg primary ${lib.escapeShellArg (lib.removePrefix "desc:" gamingMonitor)} '
-            (first(.[] | select(.description | startswith($primary))) // first(.[] | select(.focused)))
-            // empty | [.width, .height, (.refreshRate | round)] | @tsv
-          '
-        ); then
+        if mode_info=$(display_mode) && [[ -n "$mode_info" ]]; then
+          IFS=$'\t' read -r output width height refresh preferred_mode <<< "$mode_info"
+          if [[ "$preferred_mode" != - ]]; then
+            # Use the display controller so it retains the mode across reconciliation.
+            if ! IFS=$'\t' read -r display_id digest < <(
+              qs-flow-displays status | jq -r --arg output "$output" '
+                select(.configuration.valid) | .configuration.digest as $digest
+                | first(.monitors[] | select(.connector == $output and .observedEnabled))
+                | [.id, $digest] | @tsv
+              '
+            ) || ! qs-flow-displays configure "$display_id" --expected-config "$digest" \
+              --json "$(jq -cn --arg mode "$preferred_mode" '{mode: $mode}')" >/dev/null; then
+              printf 'Could not set %s to %s. Using the active display mode.\n' "$output" "$preferred_mode" >&2
+            fi
+
+            # Gamescope follows the physical output. Seed it with the confirmed mode.
+            if mode_info=$(display_mode) && [[ -n "$mode_info" ]]; then
+              IFS=$'\t' read -r _ width height refresh _ <<< "$mode_info"
+            fi
+          fi
           mode_args=(
             --output-width "$width" --output-height "$height"
             --nested-width "$width" --nested-height "$height" --nested-refresh "$refresh"
@@ -42,12 +77,12 @@
 
         # Prefer XWayland for SDL games, where Gamescope's Vulkan layer exposes HDR.
         # Launching MangoApp here causes a respawn loop with --expose-wayland.
+        # Select the desktop UI even when Steam would restore Big Picture.
         exec ${lib.getExe osConfig.programs.gamescope.package} \
-          --backend wayland --fullscreen --adaptive-sync --hdr-enabled \
-          --steam --xwayland-count 2 --expose-wayland \
+          --backend wayland --fullscreen --adaptive-sync --hdr-enabled --expose-wayland \
           --prefer-vk-device ${lib.escapeShellArg gamingGpuId} "''${mode_args[@]}" -- \
           ${lib.getExe' pkgs.coreutils "env"} ENABLE_GAMESCOPE_WSI=1 DXVK_HDR=1 SDL_VIDEODRIVER=x11 \
-          ${steam} -gamepadui -pipewire-dmabuf "$@"
+          ${steam} -nobigpicture "$@"
       '';
     };
   in {
@@ -172,7 +207,7 @@
       desktopEntries.steam = {
         name = "Steam";
         genericName = "Game Store";
-        comment = "Launch Steam Big Picture in fullscreen Gamescope";
+        comment = "Launch Steam in fullscreen Gamescope";
         exec = "${lib.getExe osConfig.programs.uwsm.package} app -s a -- ${lib.getExe steam-gamescope} %U";
         icon = "steam";
         categories = ["Game"];
