@@ -1500,11 +1500,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795486143,
-        "narHash": "sha256-Cq3zmPMpBmclGtYhbHIohfGBV9BMsEEQ6ZC6uFxSeYU=",
+        "lastModified": 1795572593,
+        "narHash": "sha256-vKT1+iP2+chyv3zlB5fEEM5G269cuYEHuGsDRQOj2ig=",
         "ref": "refs/heads/main",
-        "rev": "67873e09608dbde1332d67ff0f06a799b1f41d46",
-        "revCount": 195,
+        "rev": "96e1feb2e31980d25432ebc50965240f8fd8ab83",
+        "revCount": 197,
         "type": "git",
         "url": "ssh://git@gitlab.com/nix-private/qs-flow.git"
       },
