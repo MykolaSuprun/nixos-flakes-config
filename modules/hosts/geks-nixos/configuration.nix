@@ -313,8 +313,10 @@ _: {
       greetd = {
         enable = true;
       };
-      displayManager.noctalia-greeter.enable = true; # Noctalia login greeter
-      # Noctalia greeter owns greetd's default_session (see programs.noctalia-greeter below).
+      displayManager.noctalia-greeter = {
+        enable = true;
+        greeter-args = "--session hyprland-uwsm";
+      };
 
       keyd = {
         enable = true;

@@ -38,9 +38,12 @@ _: {
       pkgs.util-linux
       swaylockPkg
     ];
-    # Swaylock launch body shared by session_lock's fallback paths.
-    swaylockLaunch = ''
-      pidof swaylock >/dev/null && exit 0
+    managedLockerProbe = ''
+      has_managed_locker() {
+        command -v qs-flow-lock >/dev/null 2>&1 && qs-flow-lock --help 2>/dev/null | grep -q -- --recover
+      }
+    '';
+    borrowWayland = ''
       # VT/ssh recovery: without a Wayland socket this exec would fail —
       # borrow it from the running session (same trick as fix-lock).
       if [ -z "''${WAYLAND_DISPLAY:-}" ]; then
@@ -55,6 +58,10 @@ _: {
           done < "/proc/$donor/environ"
         fi
       fi
+    '';
+    swaylockLaunch = ''
+      pidof swaylock >/dev/null && exit 0
+      ${borrowWayland}
       img=$(find "$HOME/.config/wallpapers/lockscreen" -maxdepth 1 -xtype f \
         \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' \) 2>/dev/null | sort | head -n 1)
       if [ -n "$img" ]; then
@@ -63,27 +70,19 @@ _: {
         exec swaylock
       fi
     '';
-    # Session lock launcher shared by hypridle, keybinds and menus.
-    #   qs-flow → `qs-flow-lock` (the vendored minflair lockscreen: a real
-    #          ext-session-lock, held by the quickshell process). Only ONE
-    #          ext-session-lock can exist, so this branch MUST come first — it
-    #          returns before the swaylock path.
-    #   else → swaylock (fallback when no shell owns a lock; also the repair
-    #          target for fix-lock). Caution: once qs-flow owns the lock there is
-    #          no swaylock client, so fix-lock must treat it as a live lock.
-    # pidof guard: only one client can hold the ext-session-lock, so skip if
-    # a lock is already active. Wallpaper is the first image dropped in
-    # ~/.config/wallpapers/lockscreen/ — passed as a flag only when present,
-    # so a missing wallpaper never blocks locking.
+    # Single managed lock route, with the legacy fallback for older packages.
     session_lock = pkgs.writeShellApplication {
       name = "session_lock";
       runtimeInputs = lockDeps;
       bashOptions = [];
-      # qs-flow first: its lockscreen is a real ext-session-lock held by the
-      # quickshell process. Only ONE ext-session-lock can exist, so this branch
-      # must win; the swaylock body is the fallback when the shell is down.
       text =
         lib.optionalString config.myconf.qs-flow.enable ''
+          ${managedLockerProbe}
+          if has_managed_locker; then
+            ${borrowWayland}
+            export QS_FLOW_MANAGED_LOCKER=1
+            exec qs-flow-lock
+          fi
           qs-flow-lock && exit 0
         ''
         + swaylockLaunch;
@@ -117,6 +116,14 @@ _: {
       runtimeInputs = lockDeps;
       bashOptions = [];
       text = ''
+        ${managedLockerProbe}
+        if has_managed_locker; then
+          if [ "''${1:-}" = "--record" ]; then exit 0; fi
+          ${borrowWayland}
+          export QS_FLOW_MANAGED_LOCKER=1
+          exec qs-flow-lock --recover
+        fi
+
         state_dir="''${XDG_STATE_HOME:-$HOME/.local/state}/fix-lock"
 
         fx_log() {

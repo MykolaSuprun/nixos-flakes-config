@@ -212,12 +212,8 @@
     catppuccinAccentHex = catppuccinP.${catppuccinAccent};
     mkCatppuccinRgb = hex: "rgb(${hex})";
 
-    # Best-effort live reload of every running Hyprland instance after the live
-    # links settle on a switch. Mirrors HM's own hyprland-module reloadConfig
-    # (hyprctl -i <instance> reload config-only). HM activation runs with a
-    # restricted PATH, so the user/system profiles are prepended explicitly; the
-    # profile hyprctl matches the RUNNING Hyprland (a hyprctl from another pkgs
-    # set could be IPC-version-skewed). Silent when no session is running.
+    # Reload each instance when the generated config or its live links change.
+    # Home Manager activation needs the system profile on PATH to find hyprctl.
     hyprlandLiveReload = ''
       PATH="/etc/profiles/per-user/${config.home.username}/bin:/run/current-system/sw/bin:$PATH"
       if command -v hyprctl >/dev/null 2>&1; then
@@ -228,7 +224,6 @@
       fi
     '';
   in {
-    imports = [inputs.hyprland.homeManagerModules.default];
     options = {
       hyprconf = {
         monitorProfile = lib.mkOption {
@@ -268,12 +263,20 @@
           message = "Monitor profiles must use schemaVersion 1, valid physical selectors/paths and existing default inputs; compositor extras cannot override owned fields or define per-input selectors.";
         }
       ];
-      xdg.configFile."hypr/monitor-profile.lua" = {
-        text = ''
-          -- Generated from hyprconf.monitorProfile; edit the host's Nix definition.
-          return ${lib.generators.toLua {multiline = true;} (monitorProfile // {_identities = monitorIdentities;})}
-        '';
-        onChange = hyprlandLiveReload;
+      xdg.configFile = {
+        # The system package supplies the Lua stubs for editor completion.
+        "hypr/.luarc.json".text = builtins.toJSON {
+          workspace.library = ["${osConfig.programs.hyprland.package}/share/hypr/stubs"];
+          diagnostics.globals = ["hl"];
+        };
+        "hypr/hyprland.lua".onChange = hyprlandLiveReload;
+        "hypr/monitor-profile.lua" = {
+          text = ''
+            -- Generated from hyprconf.monitorProfile; edit the host's Nix definition.
+            return ${lib.generators.toLua {multiline = true;} (monitorProfile // {_identities = monitorIdentities;})}
+          '';
+          onChange = hyprlandLiveReload;
+        };
       };
       # Symlink Lua config files from flake repo into ~/.config/hypr for live
       # editing. Both the lua/ directory and the entry-point symlink go through
@@ -362,7 +365,7 @@
               export XCURSOR_THEME=${lib.escapeShellArg cursorEnvironment.XCURSOR_THEME}
               export XCURSOR_SIZE=${lib.escapeShellArg cursorEnvironment.XCURSOR_SIZE}
             '';
-          # Also sourced by start-hyprland when the greeter bypasses UWSM.
+          # Sourced by the system start-hyprland wrapper for direct TTY launches.
           "./.config/hypr/cursor-env.sh".text = cursorExports + "\n";
 
           # UWSM Hyprland-specific environment.
@@ -373,9 +376,8 @@
           #   3. unset → aquamarine auto-detects (any remaining card node)
           # If a GPU is absent, its path is simply omitted — never crashes Hyprland.
           # UWSM env files are sourced as shell scripts, so dynamic logic is valid.
-          # Shared render-GPU picker — SINGLE SOURCE OF TRUTH used by both the
-          # start-hyprland wrapper (greetd/TTY path, see hyprland/nixos.nix) and
-          # the uwsm env file below. iGPU-first by default; dGPU-first when
+          # Shared by UWSM and the direct TTY launcher.
+          # iGPU-first by default and dGPU-first when
           # ~/.config/hypr/render-gpu-mode contains "dgpu" (set via the qs-flow
           # GPU Runner bar widget — the rofi hypr-gpu-run script was retired).
           # Only active on geks-nixos (dual-GPU); empty no-op elsewhere.
@@ -597,15 +599,10 @@
 
       wayland.windowManager.hyprland = {
         enable = true;
-        # set the Hyprland and XDPH packages to null to use the ones from the NixOS module package = null;
+        package = null;
         portalPackage = null;
         systemd.enable = false;
         configType = "lua";
-
-        # No hyprland plugins in use. To add one: plugins = [pkgs.hyprlandPlugins.<name>].
-        plugins = [];
-
-        xwayland.enable = true;
 
         extraConfig =
           #lua

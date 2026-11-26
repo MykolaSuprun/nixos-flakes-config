@@ -7,7 +7,6 @@
   }: let
     hypr_pkgs = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system};
   in {
-    imports = [inputs.hyprland.nixosModules.default];
     options = {
       hyprconf = {
         # Host variant for host-conditional Hyprland settings (monitors, GPUs).
@@ -28,13 +27,8 @@
         hyprland = {
           enable = true;
           withUWSM = true;
-          # Wrap the package's start-hyprland: greetd/Noctalia sessions launch
-          # start-hyprland DIRECTLY (bypassing uwsm), so the uwsm-only
-          # AQ_DRM_DEVICES env never applied and the compositor silently rendered
-          # on the dGPU. The wrapper sources the shared render-GPU picker
-          # (~/.config/hypr/render-gpu-env.sh, HM-managed) which sets
-          # AQ_DRM_DEVICES iGPU-first (default) or dGPU-first (user switch).
-          # Source cursor preferences here too, before the compositor initializes.
+          # Apply the same GPU and cursor settings to direct TTY launches.
+          # UWSM sessions load these settings through ~/.config/uwsm.
           package = let
             hypr-wrapped = pkgs.symlinkJoin {
               name = "hyprland-render-gpu-wrapped";
