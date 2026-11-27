@@ -16,6 +16,7 @@ in {
 
   flake.modules.homeManager.private.imports = [
     private.homeManagerModules.openpets
+    private.homeManagerModules.live-agents
     private.homeManagerModules.strata
     # OpenClaw: config, secrets wiring and autostart (needs nix-openclaw's
     # overlay, applied by the host that enables it).

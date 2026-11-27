@@ -105,6 +105,10 @@
       fcitx5.enable = true;
       opencode.enable = true;
       openpets.enable = true;
+      liveAgents = {
+        enable = true;
+        qsFlow.enable = true;
+      };
       openclaw.enable = true;
       chatgpt.enable = true;
       # Strata — local LLM inference engine. The backend matches this host's
@@ -118,6 +122,12 @@
 
     services.ai-gateway.enable = true;
     programs.aidev.enable = true;
+
+    # Keep OpenPets available for manual launch without starting it at login or resume.
+    systemd.user.services = {
+      openpets.Install.WantedBy = lib.mkForce [];
+      openpets-resume-recovery.Install.WantedBy = lib.mkForce [];
+    };
 
     # Noctalia shell off (qs-flow replaces it); the input + greeter stay for
     # rollback, and noctalia-greeter still owns the login screen.
