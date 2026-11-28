@@ -3,9 +3,9 @@ _final: prev: {
   # Asset naming: moshi-hook_<OS>_<arch>.tar.gz, verified against the published
   # sha256 on first fetch.
   moshi-hook = let
-    version = "0.4.53";
+    version = "0.4.67";
     # Per-arch sha256 (SRI) verified via `nix store prefetch-file` against
-    # https://cdn.getmoshi.app/hook/v0.4.53/moshi-hook_Linux_<arch>.tar.gz
+    # https://cdn.getmoshi.app/hook/v0.4.67/moshi-hook_Linux_<arch>.tar.gz
     # No upstream index exists; the CDN is the only distribution channel.
     # Bumping: resolve the live version from
     #   curl -s https://cdn.getmoshi.app/hook/latest/version.txt
@@ -15,8 +15,8 @@ _final: prev: {
     # CDN dropped it and the cached FOD was GC'd, so the pinned URL must be
     # bumped rather than assumed stable.
     hashes = {
-      x86_64 = "sha256-kKs5brM+rY0u6Wei3BUI0HrbdJTYsLZKS58PCjWoI0Y=";
-      arm64 = "sha256-RdbZ9o2Yo8oVZ7LYFqNcdSPln3ulbALCJa9djBC8BEY=";
+      x86_64 = "sha256-Yw8a8GwmHbG9rgydAtO4x3K83jRC0dApRlq4pHKpDqI=";
+      arm64 = "sha256-6abmsBYNhirs+QfunEuOnU7atVb4jAm5Z/skXEED5cw=";
     };
   in
     prev.stdenv.mkDerivation {

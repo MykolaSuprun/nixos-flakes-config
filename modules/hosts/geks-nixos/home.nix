@@ -108,6 +108,10 @@
       liveAgents = {
         enable = true;
         qsFlow.enable = true;
+        openclaw = {
+          enable = true;
+          workspace = "10";
+        };
       };
       openclaw.enable = true;
       chatgpt.enable = true;

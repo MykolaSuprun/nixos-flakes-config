@@ -21,7 +21,7 @@
 # build immutable; HERDR_AGENT lets Herdr's foreground-process detection
 # recognize opencode through the wrapper.
 self: super: let
-  version = "2.0.22";
+  version = "2.4.2";
 
   # Nix system -> npm platform package suffix.
   platformMap = {
@@ -33,7 +33,7 @@ self: super: let
 
   # SRI sha512 from the registry's dist.integrity field.
   hashes = {
-    linux-x64 = "sha512-DlV1qgEDDnVqpTWMPqv7tCHCcXodzZBFaMcxjsiYdY6E5gHH2Q68JfasVksyQ1nu6m1887WQKGhOsepE+oKyYw==";
+    linux-x64 = "sha512-ixF2h06p99LEAreP0DRTqX2IgBLkKNbnRNNrBk0a40k48SVx3l0YxcJOHdoujiXWm97K4LjWXQ7fCS0nHw2lXA==";
   };
 
   isLinux = super.stdenv.hostPlatform.isLinux;
