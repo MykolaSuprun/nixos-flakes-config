@@ -1080,11 +1080,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795905379,
-        "narHash": "sha256-9u2SQOrUi8GfdZfIP8Jg5XiKykIpitjrVoNZDXFcZS0=",
+        "lastModified": 1795917953,
+        "narHash": "sha256-FQ9OPVoXp+6pjaSDNDPqWwATbrA/mMP6Y4xFOFul2/U=",
         "ref": "refs/heads/main",
-        "rev": "459f55f6624a04323b2507d00dc69dcd72a59035",
-        "revCount": 67,
+        "rev": "d91542f4c4dbe85636411600d5d7683d84ea363c",
+        "revCount": 68,
         "type": "git",
         "url": "ssh://git@gitlab.com/nix-private/nixconf-private.git"
       },
