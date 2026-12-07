@@ -1,0 +1,27 @@
+{
+  "global": {
+    "ctrl-e": "mod.open:nixconf-prefix",
+    "alt-shift-h": "pane.go:left",
+    "alt-shift-j": "pane.go:down",
+    "alt-shift-k": "pane.go:up",
+    "alt-shift-l": "pane.go:right",
+    "alt-shift-i": "tab.next",
+    "alt-shift-u": "tab.prev",
+    "ctrl-shift-e": "mod.open:picker"
+  },
+  "terminal": {
+    "ctrl-e": "mod.open:nixconf-prefix"
+  },
+  "mod:nixconf-prefix": {
+    "ctrl-e": "nixconf-prefix.send-prefix",
+    "alt-1": "nixconf-prefix.agent-1",
+    "alt-2": "nixconf-prefix.agent-2",
+    "alt-3": "nixconf-prefix.agent-3",
+    "alt-4": "nixconf-prefix.agent-4",
+    "alt-5": "nixconf-prefix.agent-5",
+    "alt-6": "nixconf-prefix.agent-6",
+    "alt-7": "nixconf-prefix.agent-7",
+    "alt-8": "nixconf-prefix.agent-8",
+    "alt-9": "nixconf-prefix.agent-9"
+  }
+}

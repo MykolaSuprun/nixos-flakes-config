@@ -140,6 +140,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
     };
+    hcv = {
+      url = "git+ssh://git@gitlab.com/mykolas-open/herdr-vimui.git?ref=main";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     # Prebuilt nix-index database (command-not-found + comma)
     nix-index-database = {

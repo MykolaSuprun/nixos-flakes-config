@@ -1,6 +1,7 @@
 _: {
   flake.modules.homeManager.ghostty = {
     lib,
+    pkgs,
     config,
     ...
   }: {
@@ -50,14 +51,27 @@ _: {
           # UX
           mouse-hide-while-typing = true;
 
-          # Free ctrl+shift+e for herdr's jump popup (bound there as
+          # Free ctrl+shift+e for herdr/hcv's jump popup (bound there as
           # "shift+prefix": [keys] prefix = ctrl+e). Ghostty 1.3.1 defaults the
           # chord to new_split:down and would swallow it before herdr sees it;
           # =unbind hands the key back to the application below.
-          keybind = ["ctrl+shift+e=unbind"];
+          keybind =
+            ["ctrl+shift+e=unbind"]
+            ++ lib.optionals pkgs.stdenv.isDarwin [
+              # macOS parity: forward Cmd+Shift+E and Cmd+E to hcv's opt-in
+              # input.remap layer while leaving Cmd+C/V/Q/H/M/Tab/Space native.
+              "cmd+e=unbind"
+              "cmd+shift+e=unbind"
+              "cmd+,=unbind"
+            ];
 
           # term stays as default "xterm-ghostty" — full feature set
           # (kitty keyboard protocol, focus events, true colour, image protocol)
+        }
+        // lib.optionalAttrs pkgs.stdenv.isDarwin {
+          # Prevent macOS Option dead-key composition from turning hcv's
+          # Alt+Shift+H/J/K/L and Alt+Shift+U/I chords into Unicode glyphs.
+          macos-option-as-alt = "left";
         };
       };
     };

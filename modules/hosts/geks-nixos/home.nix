@@ -132,6 +132,9 @@
       strata.backend = "hip-rx7900";
       strata.clients.enable = true; # OpenCode, Pi and Claude desktop-model connections
       herdr.enable = true;
+      hcv.enable = true;
+      herdrApp.enable = true;
+      ovis.enable = true;
     };
 
     services.ai-gateway = {

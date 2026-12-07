@@ -24,6 +24,7 @@
       fcitx5.enable = true;
       opencode.enable = true;
       herdr.enable = true;
+      hcv.enable = true;
     };
 
     services.ai-gateway.enable = true;
