@@ -8,11 +8,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796619955,
-        "narHash": "sha256-BRaHQ8Y0m3dBt9AIDnAfUg6yS+IA5/lk7JsfSHzoFBc=",
+        "lastModified": 1796643096,
+        "narHash": "sha256-iFntvXnzQT7LwubHGyCaotMOpUUnICD/rKkBVlVwuEA=",
         "ref": "refs/heads/main",
-        "rev": "7c587ff3bc4d6298fb20d20dae986226476fe3e9",
-        "revCount": 392,
+        "rev": "46e9b2a79ba7e8f8291419fc75b96fab59e11324",
+        "revCount": 393,
         "type": "git",
         "url": "ssh://git@gitlab.com/nix-private/ai-gateway.git"
       },
@@ -1104,11 +1104,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796619964,
-        "narHash": "sha256-2m8kMKfq5PB9zHk0aCApxFoOndlwGRsuG2KXhNikUok=",
+        "lastModified": 1796643101,
+        "narHash": "sha256-/4h6mhNgTyHa5ylG3I9sS1DVxdNVvNK3Gy29X34lyFs=",
         "ref": "refs/heads/main",
-        "rev": "39bc4bf87f862247bd2e465c3bc26fd3e6323b40",
-        "revCount": 83,
+        "rev": "5524be21ae790348093a3d920e0d4ca911d365d1",
+        "revCount": 84,
         "type": "git",
         "url": "ssh://git@gitlab.com/nix-private/nixconf-private.git"
       },
