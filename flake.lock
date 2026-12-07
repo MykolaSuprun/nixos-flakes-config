@@ -544,11 +544,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796619949,
-        "narHash": "sha256-jBOv3cidpCvQk9ZXEulyjaxMvIOMfS/YBLExJA+0OKE=",
+        "lastModified": 1796621894,
+        "narHash": "sha256-pmsldctSQYhHixarTd9P1IX41sL61DlkNxIwZwJcYK0=",
         "ref": "main",
-        "rev": "e770a628460be70a1c1a58c03805332546973310",
-        "revCount": 25,
+        "rev": "0daa024bd12f777df8810022926103ae01af66dd",
+        "revCount": 26,
         "type": "git",
         "url": "ssh://git@gitlab.com/mykolas-open/herdr-vimui.git"
       },
