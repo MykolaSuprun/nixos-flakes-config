@@ -8,11 +8,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796521307,
-        "narHash": "sha256-nqURgSvZIs3D1OUMtBLw9Eg6hC5xpy512OWgTySLhkc=",
+        "lastModified": 1796612151,
+        "narHash": "sha256-7wiuudGxSg4fMkd9Pn69ETZlECwqtvVKgWKK9hKmzZE=",
         "ref": "refs/heads/main",
-        "rev": "91290ab3ce1f24b73f74a92e98e25356e183d379",
-        "revCount": 389,
+        "rev": "24d0ef30b002eaf70741d271601b08839001ca47",
+        "revCount": 391,
         "type": "git",
         "url": "ssh://git@gitlab.com/nix-private/ai-gateway.git"
       },
@@ -544,11 +544,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796518142,
-        "narHash": "sha256-ZR0tNCbpypPL8KiDaod21YW06uxE+uToComAaWm3hyA=",
+        "lastModified": 1796534788,
+        "narHash": "sha256-+9N8XWbZsL6RoVcj/C5uukW3Esn+MAUV9Mn4DFPzRWI=",
         "ref": "main",
-        "rev": "3b1a6c0253a3f3a45b6032ca86467bde8021d252",
-        "revCount": 23,
+        "rev": "1216c2e5e3d64f9fda92b2630cd244a52414f9b2",
+        "revCount": 24,
         "type": "git",
         "url": "ssh://git@gitlab.com/mykolas-open/herdr-vimui.git"
       },
@@ -964,11 +964,11 @@
         "sqlit": "sqlit"
       },
       "locked": {
-        "lastModified": 1796393604,
-        "narHash": "sha256-vDH8HzzBtXdUvVwrLLxYrPwp6ksPbK1UcIh7slvr8MU=",
+        "lastModified": 1796534808,
+        "narHash": "sha256-Eb+1WwlbBSo5Nge6qlGMWJJgvBMagPhSj7PgmT+od8o=",
         "owner": "mykolas-open",
         "repo": "nixvim-config",
-        "rev": "5355ba66c2028360e84d15b7deef3e67327548ba",
+        "rev": "0748ddf69c1291be747eae9c5075bcaf8706cbb7",
         "type": "gitlab"
       },
       "original": {
@@ -1104,11 +1104,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796522493,
-        "narHash": "sha256-ddlXP4goGi9Lhby5RNaHFD8rRl1qVce5u9Lvm/XW2is=",
+        "lastModified": 1796534802,
+        "narHash": "sha256-1IUknEPbSaJP+qME6AhmsCuK5H39a8w1YWCweCBMIrk=",
         "ref": "refs/heads/main",
-        "rev": "4b801289fc1eec82932f9ca737e4d5fd9ea406fb",
-        "revCount": 81,
+        "rev": "487bc706adb551ca91485333f405fa81ac019bf8",
+        "revCount": 82,
         "type": "git",
         "url": "ssh://git@gitlab.com/nix-private/nixconf-private.git"
       },
