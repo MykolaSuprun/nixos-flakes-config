@@ -8,11 +8,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796612151,
-        "narHash": "sha256-7wiuudGxSg4fMkd9Pn69ETZlECwqtvVKgWKK9hKmzZE=",
+        "lastModified": 1796619955,
+        "narHash": "sha256-BRaHQ8Y0m3dBt9AIDnAfUg6yS+IA5/lk7JsfSHzoFBc=",
         "ref": "refs/heads/main",
-        "rev": "24d0ef30b002eaf70741d271601b08839001ca47",
-        "revCount": 391,
+        "rev": "7c587ff3bc4d6298fb20d20dae986226476fe3e9",
+        "revCount": 392,
         "type": "git",
         "url": "ssh://git@gitlab.com/nix-private/ai-gateway.git"
       },
@@ -544,11 +544,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796534788,
-        "narHash": "sha256-+9N8XWbZsL6RoVcj/C5uukW3Esn+MAUV9Mn4DFPzRWI=",
+        "lastModified": 1796619949,
+        "narHash": "sha256-jBOv3cidpCvQk9ZXEulyjaxMvIOMfS/YBLExJA+0OKE=",
         "ref": "main",
-        "rev": "1216c2e5e3d64f9fda92b2630cd244a52414f9b2",
-        "revCount": 24,
+        "rev": "e770a628460be70a1c1a58c03805332546973310",
+        "revCount": 25,
         "type": "git",
         "url": "ssh://git@gitlab.com/mykolas-open/herdr-vimui.git"
       },
@@ -1104,11 +1104,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796534802,
-        "narHash": "sha256-1IUknEPbSaJP+qME6AhmsCuK5H39a8w1YWCweCBMIrk=",
+        "lastModified": 1796619964,
+        "narHash": "sha256-2m8kMKfq5PB9zHk0aCApxFoOndlwGRsuG2KXhNikUok=",
         "ref": "refs/heads/main",
-        "rev": "487bc706adb551ca91485333f405fa81ac019bf8",
-        "revCount": 82,
+        "rev": "39bc4bf87f862247bd2e465c3bc26fd3e6323b40",
+        "revCount": 83,
         "type": "git",
         "url": "ssh://git@gitlab.com/nix-private/nixconf-private.git"
       },

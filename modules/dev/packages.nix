@@ -292,7 +292,7 @@
           mesa-demos
           browsh # tui browser (needs a graphical firefox)
         ]
-        ++ lib.optional (config.myconf.dev.gpu == "amd") nvtopPackages.amd
+        ++ lib.optional (config.myconf.dev.gpu == "amd") nvtop
         ++ lib.optional (config.myconf.dev.gpu == "intel") nvtopPackages.intel;
     };
   };
