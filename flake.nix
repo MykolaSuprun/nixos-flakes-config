@@ -162,6 +162,8 @@
       url = "git+ssh://git@gitlab.com/nix-private/nixconf-private.git";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.flake-parts.follows = "flake-parts";
+      # Use the same release for the gateway and the private speech package.
+      inputs.ai-gateway.follows = "ai-gateway";
       # nixconf-private declares its own nix-openclaw input (for standalone
       # use); dedupe it to OUR top-level input so there is exactly one
       # nix-openclaw lock entry — the overlay (pkgs.openclaw) and the private

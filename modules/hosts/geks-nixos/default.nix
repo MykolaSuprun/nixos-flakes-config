@@ -66,6 +66,15 @@ in {
     };
 
     home = {pkgs, ...}: {
+      services.ai-gateway.codexPlan.imageDigest = "sha256:8de9b09ef765083aab6fe7e4595603bce7478f84fffb6eb5e0f4194b52742e77";
+      programs.aidev.sessionService = {
+        enable = true;
+        codexImage = "localhost/aidev-codex:0.172.0-4b59ead06857@sha256:8de9b09ef765083aab6fe7e4595603bce7478f84fffb6eb5e0f4194b52742e77";
+        runnerProfile = "/var/tmp/aidev-sandbox-runner-1000";
+        requestCap = 8;
+        lifetimeSeconds = 1800;
+      };
+
       home.packages = [
         pkgs.llama-cpp-rocm
         comfyPackage

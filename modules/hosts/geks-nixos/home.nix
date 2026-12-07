@@ -16,6 +16,16 @@
       export DRI_PRIME=${lib.escapeShellArg gamingGpuId}
       export MESA_VK_DEVICE_SELECT=${lib.escapeShellArg "${gamingGpuId}!"}
     '';
+    speechRuntime = inputs.ai-gateway.packages.${pkgs.stdenv.hostPlatform.system}.audiocpp-ming;
+    discreteSpeechRuntime = pkgs.symlinkJoin {
+      name = "ai-gateway-speech-dgpu";
+      paths = [speechRuntime];
+      nativeBuildInputs = [pkgs.makeWrapper];
+      postBuild = ''
+        wrapProgram "$out/bin/audiocpp_server" \
+          --set DRI_PRIME ${lib.escapeShellArg "${osConfig.environment.sessionVariables.DGPU_ADDR}!"}
+      '';
+    };
     steam = lib.getExe osConfig.programs.steam.package;
     steam-dgpu = pkgs.writeShellScript "steam-dgpu" ''
       ${gamingGpuEnv}
@@ -124,7 +134,18 @@
       herdr.enable = true;
     };
 
-    services.ai-gateway.enable = true;
+    services.ai-gateway = {
+      enable = true;
+      sandboxPort = 0;
+      localInference = {
+        modelRoot = "${config.home.homeDirectory}/.lmstudio/models";
+        package = pkgs.llama-cpp-rocm;
+        gpuAccess = true;
+        audioCppPackage = discreteSpeechRuntime;
+        # Vulkan exposes the selected PCI device to audio.cpp as Vulkan0.
+        audioCppGpuDevices = ["Vulkan0"];
+      };
+    };
     programs.aidev.enable = true;
 
     # Keep OpenPets available for manual launch without starting it at login or resume.
