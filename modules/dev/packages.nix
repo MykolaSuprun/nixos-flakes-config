@@ -230,6 +230,8 @@
           claude-code
           pi-coding-agent
           codex
+          antigravity-cli
+
           # sublime4
           # zed-editor
           tree-sitter

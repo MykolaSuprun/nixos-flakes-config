@@ -250,6 +250,7 @@
         vivaldi
         filen-desktop
         impala # tui wifi manager
+        ladybird
 
         # social
         discord
@@ -272,6 +273,7 @@
 
         obsidian
         basalt
+        onlyoffice-desktopeditors
 
         # virtualization
         distrobox

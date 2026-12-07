@@ -27,6 +27,7 @@ _: {
       # live in nixconf-private (fingerprint-elanpress).
       fingerprint-elanpress.enable = true;
       moshi-hook.enable = true;
+      docker-sbx.enable = true;
       # Lian Li HydroShift LCD 360R (HSLCD36RW) + UNI FAN SL V2 hub: fan curves,
       # pump, ARGB, 480x480 LCD streaming via lian-li-linux (udev + user daemon).
       lianli.enable = true;
