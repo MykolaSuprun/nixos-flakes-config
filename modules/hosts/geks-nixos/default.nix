@@ -35,6 +35,7 @@
 in {
   configurations.nixos.geks-nixos = {
     module = {
+      config,
       lib,
       pkgs,
       ...
@@ -63,14 +64,32 @@ in {
         # nixpkgs' own openclaw stays marked insecure.
         inputs.nix-openclaw.overlays.default
       ];
+      # Persistent, non-expiring private profile roots for aidev's Docker Sandboxes
+      # runner (avoids /var/tmp's 30-day tmpfiles cleanup and world-writable parent).
+      systemd.tmpfiles.rules = let
+        subdirs = ["account" "config" "state" "data" "cache" "run" "docker"];
+        mkProfileRules = user: let
+          root = "/var/lib/aidev-sbx/${user}";
+          group = config.users.users.${user}.group;
+        in
+          ["d ${root} 0700 ${user} ${group} -"]
+          ++ map (sub: "d ${root}/${sub} 0700 ${user} ${group} -") subdirs;
+      in
+        ["d /var/lib/aidev-sbx 0755 root root -"]
+        ++ lib.concatMap mkProfileRules (builtins.attrNames config.home-manager.users);
     };
 
-    home = {pkgs, ...}: {
+    home = {
+      config,
+      pkgs,
+      ...
+    }: {
       services.ai-gateway.codexPlan.imageDigest = "sha256:8de9b09ef765083aab6fe7e4595603bce7478f84fffb6eb5e0f4194b52742e77";
       programs.aidev.sessionService = {
         enable = true;
+        manageRunner = true;
         codexImage = "localhost/aidev-codex:0.172.0-4b59ead06857@sha256:8de9b09ef765083aab6fe7e4595603bce7478f84fffb6eb5e0f4194b52742e77";
-        runnerProfile = "/var/tmp/aidev-sandbox-runner-1000";
+        runnerProfile = "/var/lib/aidev-sbx/${config.home.username}";
         requestCap = 8;
         lifetimeSeconds = 1800;
       };
