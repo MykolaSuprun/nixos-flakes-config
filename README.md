@@ -191,11 +191,15 @@ FLAKE_REF=. nix run .#nixos-iso
 
 ### Build and switch the running system
 
-Builds with `nh os switch`, switches the running system, then auto-commits the config
-with the generation number and a summary of changed inputs/files:
+Builds with `nh`, then activates the built system and reports the generation and
+elapsed time. If deployment may need sudo authentication, the script prints a
+terminal message and tries to send a desktop notification. A successful switch
+commits tracked changes as `gen N` if the checkout still matches the build.
 
 ```sh
 nixos-build
+nixos-build --build-only
+nixos-build --no-commit
 ```
 
 Or from any machine with Nix:
@@ -230,10 +234,14 @@ FLAKE_REF=. nix run .#nixos-remote-build
 
 ### Update flake inputs
 
-Interactive — select inputs to update via fzf (Tab = multi-select, Ctrl-A = all):
+Select inputs with fzf (Tab = multi-select, Ctrl-A = all, Escape = cancel).
+The command reports the elapsed time and shows the lockfile diff for that run.
 
 ```sh
 nix-update
+nix-update nixpkgs home-manager
+nix-update --all
+nix-update --dry-run nixpkgs
 # or:
 nix run github:MykolaSuprun/nixos-flakes-config#nix-update
 ```

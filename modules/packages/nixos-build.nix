@@ -1,77 +1,161 @@
-# nixos-build — switch with nh, then commit the exact tree that was
-# built as "gen N".
-#
-# Only TRACKED files are committed (`git add -u`): flakes cannot see untracked
-# files, so anything the build used is already tracked or staged — untracked
-# scratch files never sneak into the (publicly mirrored) history.
-# A build with NIXOS_BUILD_EXTRA_ARGS (e.g. --override-input) is not
-# reproducible from the commit, so it is not committed.
 _: {
   perSystem = {pkgs, ...}: let
     cache = import ../../cache.nix;
   in {
     packages.nixos-build = pkgs.writeShellApplication {
       name = "nixos-build";
-      runtimeInputs = with pkgs; [nh git jq diffutils coreutils gnused gnugrep];
+      runtimeInputs = with pkgs; [nh git jq coreutils libnotify];
       text = ''
-        FLAKE_DIR="''${NIXOS_CONF_DIR:-$HOME/workspaces/src/nixconf}"
-        cd "$FLAKE_DIR"
+        usage() {
+          cat <<'HELP'
+        Usage: nixos-build [--build-only] [--no-commit] [--flake-dir DIR]
+          --build-only  Build and report the system store path
+          --no-commit   Switch without committing the configuration
+          --flake-dir   Use this checkout (default: FLAKE_REF, NIXOS_CONF_DIR,
+                        or ~/workspaces/src/nixconf)
+          -h, --help    Show this help
+        NIXOS_BUILD_EXTRA_ARGS passes whitespace-separated arguments to Nix.
+        Builds with extra arguments skip the automatic commit.
+        HELP
+        }
 
-        # Stale Home Manager backups block the next activation.
+        log() { printf '[nixos-build] %s\n' "$*" >&2; }
+        die() { log "$*"; exit 2; }
+
+        flake_dir="''${FLAKE_REF:-''${NIXOS_CONF_DIR:-$HOME/workspaces/src/nixconf}}"
+        build_only=false
+        auto_commit=true
+        while (( $# )); do
+          case "$1" in
+            -h|--help) usage; exit 0 ;;
+            --build-only) build_only=true ;;
+            --no-commit) auto_commit=false ;;
+            --flake-dir)
+              (( $# >= 2 )) || die "--flake-dir requires a directory."
+              flake_dir=$2
+              shift
+              ;;
+            *) die "Unknown argument: $1 (see --help)." ;;
+          esac
+          shift
+        done
+
+        cd -- "$flake_dir" || die "Cannot open checkout: $flake_dir"
+        [[ -f flake.nix ]] || die "No flake.nix in $PWD"
+        nix_args=(
+          --accept-flake-config --show-trace
+          --option extra-substituters "${builtins.concatStringsSep " " cache.trusted-substituters}"
+          --option extra-trusted-public-keys "${builtins.concatStringsSep " " cache.trusted-public-keys}"
+        )
+        if [[ -n "''${NIXOS_BUILD_EXTRA_ARGS:-}" ]]; then
+          read -r -a extra_args <<<"''${NIXOS_BUILD_EXTRA_ARGS}"
+          nix_args+=("''${extra_args[@]}")
+          auto_commit=false
+        fi
+
+        # A normal deployment uses the checked-in or explicitly updated lockfile.
+        # Overrides can resolve a different graph and are exempt from auto-commit.
+        if $auto_commit && ! $build_only; then
+          nix_args+=(--no-update-lock-file)
+          git rev-parse --verify HEAD >/dev/null
+          config_state() {
+            git rev-parse HEAD
+            git diff --binary --no-ext-diff HEAD -- | sha256sum
+          }
+          before=$(config_state)
+        else
+          nix_args+=(--no-write-lock-file)
+        fi
+
+        scratch=$(mktemp -d)
+        stage=Build
+        SECONDS=0
+        finish() {
+          local status=$?
+          rm -rf -- "$scratch"
+          if (( status != 0 )); then
+            log "$stage failed (exit $status, ''${SECONDS}s total)."
+          fi
+        }
+        trap finish EXIT
+
+        log "Building $PWD for the local host..."
+        nh os build --out-link "$scratch/result" --diff never "$PWD" -- "''${nix_args[@]}"
+        result=$(readlink -e -- "$scratch/result")
+        log "Build finished in ''${SECONDS}s."
+        if $build_only; then
+          printf '%s\n' "$result"
+          exit 0
+        fi
+
+        stage=Deployment
+        # Stale Home Manager backups block activation.
         rm -f ~/.config/hypr/hyprland.conf.hm-back \
           ~/.gtkrc-2.0.hm-back \
           ~/.config/gtk-3.0/gtk.css.hm-back \
           ~/.config/gtk-4.0/gtk.css.hm-back
 
-        lock_before=$(cat flake.lock)
+        elevation=()
+        if [[ "''${NH_ELEVATION_STRATEGY:-auto}" == auto ]] && sudo_bin=$(command -v sudo); then
+          elevation=(--elevation-strategy "$sudo_bin")
+          if (( EUID != 0 )) && ! "$sudo_bin" -n -v </dev/null >/dev/null 2>&1; then
+            log "Build ready. Deployment may prompt for sudo authentication in this terminal."
+            timeout 3s notify-send --app-name=nixos-build "NixOS build ready" \
+              "Return to the build terminal to authenticate and deploy." >/dev/null 2>&1 || true
+          fi
+        fi
 
-        # Extra `nix build` args via NIXOS_BUILD_EXTRA_ARGS, e.g. to test an
-        # unpushed input:
-        #   NIXOS_BUILD_EXTRA_ARGS="--override-input herdr-vimnav path:../herdr-vimnav" nixos-build
-        # The substituter flags only matter on fresh systems (installed hosts
-        # already carry them in nix.conf); list single-sourced in cache.nix.
-        # shellcheck disable=SC2086 # extra args are intentionally word-split
-        nh os switch -- \
-          --accept-flake-config --show-trace \
-          ''${NIXOS_BUILD_EXTRA_ARGS:-} \
-          --option extra-substituters "${builtins.concatStringsSep " " cache.trusted-substituters}" \
-          --option extra-trusted-public-keys "${builtins.concatStringsSep " " cache.trusted-public-keys}"
+        deploy_start=$SECONDS
+        log "Switching to $result..."
+        nh os switch "''${elevation[@]}" "$result"
+        gen=$(basename -- "$(readlink -- /nix/var/nix/profiles/system)")
+        gen="''${gen#system-}"
+        gen="''${gen%-link}"
+        log "Deployed generation $gen in $((SECONDS - deploy_start))s (''${SECONDS}s total)."
 
-        # /nix/var/nix/profiles/system -> system-N-link (no sudo needed).
-        gen=$(readlink /nix/var/nix/profiles/system | sed -E 's/^system-([0-9]+)-link$/\1/')
-
-        if [ -n "''${NIXOS_BUILD_EXTRA_ARGS:-}" ]; then
-          echo "Build complete: gen $gen (NIXOS_BUILD_EXTRA_ARGS set — not committing)"
+        stage="Configuration commit (deployment succeeded)"
+        if ! $auto_commit; then
+          log "Automatic commit disabled."
+          exit 0
+        fi
+        after=$(config_state)
+        if [[ "$after" != "$before" ]]; then
+          log "Tracked configuration changed during the run. Review it before committing."
           exit 0
         fi
 
-        # Inputs whose locked rev/url changed.
-        lock_nodes() {
-          jq -r '.nodes | to_entries[] | select(.key != "root")
-            | [.key, (.value.locked.rev // .value.locked.url // "")] | join("=")' | sort
-        }
-        updated_inputs=""
-        lock_after=$(cat flake.lock)
-        if [ "$lock_before" != "$lock_after" ]; then
-          updated_inputs=$(diff <(lock_nodes <<<"$lock_before") <(lock_nodes <<<"$lock_after") \
-            | grep '^> ' | sed 's/^> //' | cut -d= -f1 | sort -u | paste -sd, - || true)
-        fi
-
+        # Only tracked files and files already staged for addition enter the commit.
         git add -u
-        changed_files=$(git diff --cached --name-only | paste -sd, - || true)
-
+        if git diff --cached --quiet; then
+          log "No configuration changes to commit."
+          exit 0
+        fi
         msg="gen $gen"
-        [ -n "$updated_inputs" ] && msg="$msg: updated [$updated_inputs]"
-        [ -n "$changed_files" ] && msg="$msg; changed [$changed_files]"
-
-        git commit -m "$msg" || echo "Nothing to commit"
-
-        if untracked=$(git ls-files --others --exclude-standard) && [ -n "$untracked" ]; then
-          echo "note: untracked files were NOT committed:" >&2
+        if ! git diff --cached --quiet -- flake.lock; then
+          msg="$msg: updated flake.lock"
+          if [[ -f flake.lock ]] && git cat-file -e HEAD:flake.lock; then
+            updated_inputs=$(
+              git show HEAD:flake.lock | jq -sr --slurpfile after flake.lock '
+                def locked: .nodes | with_entries(select(.value.locked != null) | .value = .value.locked);
+                (.[0] | locked) as $old | ($after[0] | locked) as $new
+                | [($old + $new | keys[]) as $key | select($old[$key] != $new[$key]) | $key]
+                | join(",")
+              '
+            )
+            if [[ -n "$updated_inputs" ]]; then
+              msg="$msg [$updated_inputs]"
+            fi
+          fi
+        fi
+        changed_files=$(git diff --cached --name-only | paste -sd, -)
+        msg="$msg; changed [$changed_files]"
+        git commit -m "$msg"
+        log "Committed $(git rev-parse --short HEAD)."
+        untracked=$(git ls-files --others --exclude-standard)
+        if [[ -n "$untracked" ]]; then
+          log "Untracked files excluded from the commit:"
           printf '  %s\n' "$untracked" >&2
         fi
-
-        echo "Build complete: $msg"
       '';
     };
   };

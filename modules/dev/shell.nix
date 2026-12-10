@@ -95,10 +95,13 @@ _: {
             # Local, untracked overrides.
             [[ -f ~/.zshrc_lcl ]] && source ~/.zshrc_lcl
           '';
-          antidote = {
-            enable = true;
-            plugins = ["jeffreytse/zsh-vi-mode"];
-          };
+          # Load from the system closure so isolated shells need no plugin cache.
+          plugins = [
+            {
+              name = "zsh-vi-mode";
+              src = "${pkgs.zsh-vi-mode}/share/zsh-vi-mode";
+            }
+          ];
         };
       };
     };
