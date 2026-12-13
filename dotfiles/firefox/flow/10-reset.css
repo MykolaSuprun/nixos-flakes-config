@@ -1,0 +1,88 @@
+/* Reset: remove the chrome that Flow replaces, and the frames around the
+ * page. Customize mode (:root[customizing]) gets Firefox's chrome back. */
+
+:root[flow]:not([customizing]) {
+  /* Sidebery lists the tabs; the horizontal strip goes. */
+  #TabsToolbar {
+    visibility: collapse !important;
+  }
+
+  /* The sidebar's own header (title and close button), the launcher and the
+   * splitters. The panel width is a Flow setting (flow.sidebar.width). */
+  #sidebar-header,
+  #sidebar-panel-header,
+  #sidebar-splitter,
+  #sidebar-launcher-splitter,
+  #sidebar-container {
+    display: none !important;
+  }
+
+  /* F11: Flow reveals the toolbar itself, so Firefox's top-edge toggler and
+   * slide-away margin are switched off. */
+  #fullscr-toggler {
+    display: none !important;
+  }
+
+  /* The page owns the window: no separators, outlines or rounded frames. */
+  #browser {
+    position: relative !important;
+    z-index: 0;
+    background: var(--flow-low) !important;
+  }
+
+  #tabbrowser-tabbox {
+    position: relative;
+    border: none !important;
+    box-shadow: none !important;
+    outline: none !important;
+  }
+
+  #tabbrowser-tabpanels .browserContainer {
+    --content-area-start-radius: 0px !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    outline: none !important;
+  }
+
+  #tabbrowser-tabpanels {
+    background: var(--flow-surface) !important;
+  }
+
+  #sidebar-box {
+    min-width: 0 !important;
+    max-width: none !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+  }
+
+  #sidebar {
+    border-radius: inherit !important;
+    box-shadow: none !important;
+    outline: none !important;
+    margin: 0 !important;
+    background-color: var(--flow-mat-panel) !important;
+  }
+
+  /* Firefox's chrome text and the address field follow the density. */
+  #urlbar-container {
+    min-width: 0 !important;
+    --urlbar-container-min-width: 120px;
+  }
+
+  /* The status label ("https://…" on link hover) as a small pill. */
+  #statuspanel-label {
+    margin: 0 0 10px 10px !important;
+    padding: 4px 12px !important;
+    border: none !important;
+    border-radius: 999px !important;
+    background: var(--flow-mat) !important;
+    color: var(--flow-text) !important;
+    box-shadow: 0 6px 18px var(--flow-shade), var(--flow-ring) !important;
+    backdrop-filter: var(--flow-blur);
+    font-size: 12px;
+  }
+}

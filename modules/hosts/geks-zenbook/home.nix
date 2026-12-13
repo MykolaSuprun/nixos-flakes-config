@@ -15,6 +15,8 @@
       git.enable = true;
       nix-index.enable = true;
       desktop.enable = true;
+      firefox.enable = true; # Firefox + Sidebery with the Flow interface
+      flowStudio.enable = true; # Flow profiles and tuning (nixconf-private)
       chromium.enable = true;
       catppuccin.enable = true;
       catppuccin.flavor = lib.mkDefault "mocha";

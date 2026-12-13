@@ -1,0 +1,171 @@
+/* Overlays the engine adds: the edge zones, the command bar scrim, the key
+ * guide, the "Not secure" marker and the load hairline. */
+
+:root[flow] {
+  .flow-zone,
+  #flow-scrim,
+  #flow-keyguide,
+  #flow-secmark,
+  #flow-progress {
+    display: none;
+  }
+}
+
+:root[flow]:not([customizing], [inDOMFullscreen]) {
+  /* ── Edge zones (B8: the window edge belongs to the browser) ── *
+   * Invisible: the chrome itself is the feedback, and it comes quickly. */
+  .flow-zone {
+    position: absolute;
+    z-index: 5;
+  }
+
+  #flow-zone-left {
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: var(--flow-edge);
+  }
+
+  #flow-zone-top {
+    inset-block-start: 0;
+    inset-inline: var(--flow-pl) 0;
+    height: var(--flow-edge);
+  }
+
+  /* Left zone: Compact only (Rail is its own zone, Focus is keys only). */
+  &[flow-layout="compact"][flow-sidebar="open"] #flow-zone-left {
+    display: block;
+  }
+
+  /* Top zone: wherever the toolbar floats. */
+  &:is([flow-layout="compact"], [flow-layout="rail"]) #flow-zone-top,
+  &[flow-layout="docked"][flow-sidebar="closed"] #flow-zone-top {
+    display: block;
+  }
+
+  /* ── Command bar scrim ─────────────────────────────────── */
+  &[flow-cmd] #flow-scrim {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    background: color-mix(in srgb, var(--flow-shade) 60%, transparent);
+    animation: flow-fade-in var(--flow-fade) linear;
+  }
+
+  /* ── Key guide (peek key held, or toggled) ─────────────── */
+  &:is([flow-peek], [flow-guide])[flow-keyguide] #flow-keyguide {
+    display: flex;
+    position: absolute;
+    z-index: 9;
+    inset-block-end: 12px;
+    inset-inline-start: calc(50% + var(--flow-pl) / 2);
+    translate: -50% 0;
+    max-width: calc(100% - var(--flow-pl) - 24px);
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 14px;
+    align-items: center;
+    padding: 8px 14px;
+    border-radius: 12px;
+    background: var(--flow-mat);
+    backdrop-filter: var(--flow-blur);
+    box-shadow: var(--flow-shadow);
+    color: var(--flow-text2);
+    font-size: 12px;
+    line-height: 20px;
+    white-space: nowrap;
+    pointer-events: none;
+    animation: flow-fade-in var(--flow-fade) linear;
+
+    span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    kbd {
+      display: inline-flex;
+      gap: 2px;
+    }
+
+    b {
+      min-width: 20px;
+      padding: 0 5px;
+      border-radius: 5px;
+      background: var(--flow-cont);
+      box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--flow-text) 14%, transparent);
+      color: var(--flow-text);
+      font: 500 11px/20px system-ui;
+      text-align: center;
+    }
+  }
+
+  /* ── "Not secure" marker while the toolbar is away ─────── */
+  &:has(
+      #identity-box:is(
+          .notSecure,
+          .notSecureText,
+          .mixedActiveContent,
+          .weakCipher,
+          .certErrorPage,
+          .httpsOnlyErrorPage
+        )
+    ):is([flow-tb="hidden"], [flow-tb="armed"]):not([flow-peek]):not(
+      [flow-layout="docked"][flow-sidebar="open"]
+    )
+    #flow-secmark {
+    display: flex;
+    position: absolute;
+    z-index: 4;
+    inset-block-start: 10px;
+    inset-inline-start: calc(var(--flow-pl) + 10px);
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px 3px 8px;
+    border-radius: 999px;
+    color: var(--flow-error);
+    background: color-mix(in srgb, var(--flow-error) 12%, var(--flow-surface));
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--flow-error) 35%, transparent);
+    font-size: 12px;
+    font-weight: 600;
+    pointer-events: none;
+
+    &::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--flow-error);
+    }
+  }
+
+  /* ── Load hairline at the top of the page ──────────────── */
+  &:has(#tabbrowser-tabs .tabbrowser-tab[selected][busy]) #flow-progress {
+    display: block;
+    position: absolute;
+    z-index: 4;
+    inset-block-start: 0;
+    inset-inline: 0;
+    height: 2px;
+    overflow: clip;
+    pointer-events: none;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      width: 35%;
+      background: linear-gradient(90deg, transparent, var(--flow-primary), transparent);
+      animation: flow-progress 1.1s var(--flow-ease-out) infinite;
+    }
+  }
+}
+
+@keyframes flow-progress {
+  from {
+    inset-inline-start: -35%;
+  }
+  to {
+    inset-inline-start: 100%;
+  }
+}

@@ -1,0 +1,148 @@
+/* Extension strips: toolbars the engine adds (FlowPlacement) so an
+ * extension's button can sit above or below Sidebery, or in a floating dock
+ * at the bottom edge. A strip with no button takes no space.
+ *
+ *   #flow-strip-sidebar-top, #flow-strip-sidebar-bottom   inside the panel
+ *   #flow-strip-bottom                                    the bottom dock
+ *
+ * Root attributes (flow.strip.* prefs): flow-strip-align, flow-strip-rest,
+ * flow-strip-sep, flow-dock. */
+
+:root[flow] {
+  .flow-strip,
+  #flow-zone-bottom {
+    display: none;
+  }
+}
+
+:root[flow]:not([inDOMFullscreen]) {
+  .flow-strip:has(> :is(toolbarbutton, toolbaritem, toolbarpaletteitem)) {
+    display: flex;
+  }
+
+  .flow-strip {
+    --toolbarbutton-inner-padding: calc((var(--flow-ctl) - 16px) / 2);
+    --toolbarbutton-outer-padding: 0px;
+    --toolbar-background-color: transparent !important;
+    appearance: none;
+    flex: none;
+    align-items: center;
+    gap: 2px;
+    box-sizing: border-box;
+    min-height: calc(var(--flow-ctl) + 8px);
+    padding: 4px 6px !important;
+    border: 0 solid var(--flow-outline2) !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--flow-text);
+    overflow: clip;
+    transition:
+      min-height var(--flow-exit) var(--flow-ease-in),
+      padding var(--flow-exit) var(--flow-ease-in),
+      opacity var(--flow-exit) linear;
+  }
+
+  &[flow-strip-align="start"] .flow-strip {
+    justify-content: flex-start;
+  }
+
+  &[flow-strip-align="center"] .flow-strip {
+    justify-content: center;
+  }
+
+  &[flow-strip-align="end"] .flow-strip {
+    justify-content: flex-end;
+  }
+
+  &[flow-strip-align="spread"] .flow-strip {
+    justify-content: space-evenly;
+  }
+
+  /* ── In the panel ──────────────────────────────────────── */
+  :is(#flow-strip-sidebar-top, #flow-strip-sidebar-bottom) {
+    background: var(--flow-mat-panel) !important;
+  }
+
+  &[flow-strip-sep] #flow-strip-sidebar-top {
+    border-block-end-width: 1px !important;
+  }
+
+  &[flow-strip-sep] #flow-strip-sidebar-bottom {
+    border-block-start-width: 1px !important;
+  }
+
+  /* The resting rail is only as wide as its column: show what fits (the
+   * strip is clipped with the panel), or fold the strips away until the panel
+   * opens. */
+  &[flow-layout="rail"][flow-rail="narrow"][flow-strip-rest="hidden"]
+    :is(#flow-strip-sidebar-top, #flow-strip-sidebar-bottom) {
+    min-height: 0;
+    height: 0;
+    padding-block: 0 !important;
+    border-width: 0 !important;
+    opacity: 0;
+  }
+
+  /* ── The bottom dock ───────────────────────────────────── */
+  #flow-strip-bottom {
+    position: absolute;
+    z-index: 7;
+    inset-block-end: var(--flow-inset);
+    inset-inline: calc(var(--flow-pl) + var(--flow-inset)) var(--flow-inset);
+    width: max-content;
+    max-width: calc(100% - var(--flow-pl) - var(--flow-inset) * 2);
+    margin-inline: auto;
+    padding: calc((var(--flow-tb) - var(--flow-ctl)) / 2) !important;
+    min-height: var(--flow-tb);
+    border-radius: calc(var(--flow-r-ctl) + (var(--flow-tb) - var(--flow-ctl)) / 2);
+    background: var(--flow-mat) !important;
+    backdrop-filter: var(--flow-blur);
+    box-shadow: var(--flow-shadow) !important;
+    translate: var(--flow-bt-away, 0 calc(100% + var(--flow-inset) + 14px));
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      translate var(--flow-exit) var(--flow-ease-in),
+      opacity var(--flow-exit) linear;
+  }
+
+  /* Docked: the panel is a column of its own, so the dock centres over the page. */
+  &[flow-layout="docked"][flow-sidebar="open"] #flow-strip-bottom {
+    inset-inline-start: calc(var(--flow-sbw) + var(--flow-inset));
+    max-width: calc(100% - var(--flow-sbw) - var(--flow-inset) * 2);
+  }
+
+  &[flow-layout="docked"][flow-sidebar="open"] #flow-zone-bottom {
+    inset-inline-start: var(--flow-sbw);
+  }
+
+  &:is([flow-bt="peek"], [flow-bt="grace"], [flow-bt="open"], [flow-peek], [flow-dock="always"])
+    #flow-strip-bottom {
+    translate: none;
+    opacity: 1;
+    pointer-events: auto;
+    transition:
+      translate var(--flow-enter) var(--flow-ease-out),
+      opacity var(--flow-fade) linear;
+  }
+
+  /* The edge zone exists while there is a dock to reveal. */
+  #flow-zone-bottom {
+    position: absolute;
+    z-index: 5;
+    inset-block-end: 0;
+    inset-inline: var(--flow-pl) 0;
+    height: var(--flow-edge);
+  }
+
+  &[flow-dock="reveal"]:not([flow-layout="focus"]):has(
+      #flow-strip-bottom > :is(toolbarbutton, toolbaritem)
+    )
+    #flow-zone-bottom {
+    display: block;
+  }
+}
+
+:root[flow][flow-motion="off"] .flow-strip {
+  transition: none !important;
+}

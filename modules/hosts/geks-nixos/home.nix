@@ -105,6 +105,8 @@
       git.enable = true;
       nix-index.enable = true;
       desktop.enable = true;
+      firefox.enable = true; # Firefox + Sidebery with the Flow interface
+      flowStudio.enable = true; # Flow profiles and tuning (nixconf-private)
       chromium.enable = true;
       qs-flow.enable = true; # vendored-minflair quickshell shell; owns the lock
       catppuccin.enable = true;

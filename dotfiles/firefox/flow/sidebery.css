@@ -1,0 +1,387 @@
+/* Firefox Flow — Sidebery.
+ *
+ * Loaded by the FlowSidebery actor into Sidebery's sidebar page, after
+ * flow-palette.css and before flow.sidebery.extraCss. The actor mirrors Flow's
+ * state on the page root:
+ *
+ *   flow-layout, flow-density, flow-material, flow-motion   the look
+ *   flow-rail      narrow | wide   (Rail: collapsed column or expanded panel)
+ *   flow-ctx       off | dot | bar (container mark)
+ *   flow-guides    tree guide lines
+ *   flow-close     hover | always | never (close buttons)
+ *   --flow-rail, --flow-sbw, --flow-indent
+ *
+ * Geometry. Every row is laid out the same way in every state, so nothing
+ * moves when the Rail expands: rows sit --fl-inset from the panel edge and
+ * the favicon's left edge is at rail/2 − 8, the centre of the resting rail.
+ * The frame keeps the full panel width while the rail rests (Flow clips it),
+ * so expanding never re-lays the list out.
+ *
+ * Specificity: #root#root outranks Sidebery's theme rules without
+ * !important, so Sidebery's Styles editor and flow.sidebery.extraCss still
+ * win where they want to. */
+
+:root[flow] {
+  --fl-inset: 6px;
+  --fl-icon-x: calc(var(--flow-rail, 48px) / 2 - 8px);
+  --fl-pad: calc(var(--fl-icon-x) - var(--fl-inset));
+  --fl-btn: calc(var(--flow-rail, 48px) - var(--fl-inset) * 2);
+  --fl-row: 32px;
+  --fl-gap: 10px;
+  --fl-r: 8px;
+  --fl-font: 13px;
+  --fl-indent: var(--flow-indent, 12px);
+
+  --fl-bg: var(--flow-surface);
+  --fl-hover: color-mix(in srgb, var(--flow-text) 7%, transparent);
+  --fl-press: color-mix(in srgb, var(--flow-text) 12%, transparent);
+  --fl-active: color-mix(in srgb, var(--flow-primary) 16%, var(--fl-bg));
+  --fl-sel: color-mix(in srgb, var(--flow-primary) 12%, transparent);
+  --fl-line: color-mix(in srgb, var(--flow-text) 11%, transparent);
+
+  &[flow-density="dense"] {
+    --fl-row: 28px;
+    --fl-gap: 8px;
+    --fl-r: 7px;
+    --fl-font: 12px;
+  }
+
+  &[flow-density="roomy"] {
+    --fl-row: 38px;
+    --fl-gap: 12px;
+    --fl-r: 10px;
+    --fl-font: 14px;
+  }
+
+  &[flow-material="tonal"] {
+    --fl-bg: color-mix(in srgb, var(--flow-primary) 6%, var(--flow-surface));
+  }
+
+  &[flow-material="glass"] {
+    --fl-bg: color-mix(in srgb, var(--flow-surface) 94%, transparent);
+  }
+
+  /* A resting rail and the Docked column sit on the window's low surface;
+   * a panel that floats over the page uses the material. */
+  &:is([flow-layout="docked"], [flow-layout="rail"][flow-rail="narrow"]) {
+    --fl-bg: var(--flow-low);
+  }
+
+  color-scheme: var(--flow-scheme);
+
+  &,
+  body {
+    background: transparent !important;
+  }
+}
+
+/* ── Sidebery's theme variables ─────────────────────────────── */
+:root[flow] #root#root {
+  --s-frame-bg: var(--fl-bg);
+  --s-frame-fg: var(--flow-text);
+  --s-toolbar-bg: var(--fl-bg);
+  --s-toolbar-fg: var(--flow-text);
+  --s-toolbar-border: transparent;
+  --s-accent: var(--flow-primary);
+  --s-act-el-bg: var(--fl-active);
+  --s-act-el-fg: var(--flow-text);
+  --s-act-el-border: transparent;
+  --s-popup-bg: var(--flow-surface);
+  --s-popup-fg: var(--flow-text);
+  --s-popup-border: var(--flow-outline2);
+
+  /* The plain theme paints every element as a card (background + shadow). */
+  --frame-el-bg: transparent;
+  --frame-el-fg: var(--flow-text);
+  --frame-el-shadow: none;
+  --active-el-shadow: none;
+  --frame-el-overlay-hover-bg: var(--fl-hover);
+  --frame-el-overlay-clicked-bg: var(--fl-press);
+  --frame-el-overlay-selected-bg: var(--fl-sel);
+  --frame-el-overlay-selected-border: color-mix(in srgb, var(--flow-primary) 55%, transparent);
+  --general-border-radius: var(--fl-r);
+  --scroll-progress-bg: var(--flow-primary);
+
+  --tabs-margin: 2px;
+  --tabs-indent: var(--fl-indent);
+  --tabs-border-radius: var(--fl-r);
+  --tabs-normal-bg: transparent;
+  --tabs-normal-fg: var(--flow-text);
+  --tabs-activated-bg: var(--fl-active);
+  --tabs-activated-fg: var(--flow-text);
+  --tabs-activated-shadow: none;
+  --tabs-indent-line-color: var(--fl-line);
+  --tabs-discarded-title-opacity: 0.66;
+  --tabs-discarded-favicon-opacity: 0.55;
+  --tabs-pinned-width: var(--fl-btn);
+  --tabs-pinned-height: var(--fl-row);
+
+  --nav-btn-width: var(--fl-btn);
+  --nav-btn-height: var(--fl-row);
+  --nav-btn-margin: 2px;
+  --nav-btn-border-radius: var(--fl-r);
+  --nav-hidden-btn-border-radius: var(--fl-r);
+
+  --ntb-btn-height: var(--fl-row);
+  --ntb-border-radius: var(--fl-r);
+  --ntb-padding: 0px;
+
+  background-color: var(--fl-bg);
+  color: var(--flow-text);
+}
+
+/* ── Rows ───────────────────────────────────────────────────── */
+:root[flow] #root#root {
+  /* Sidebery sizes rows to the list minus its own margin; the inset is
+   * ours, so the width follows it. */
+  .Tab {
+    width: auto;
+    margin-inline: var(--fl-inset);
+  }
+
+  .Tab .body {
+    min-height: var(--fl-row);
+    padding: 0;
+  }
+
+  .Tab .main-row {
+    min-height: var(--fl-row);
+  }
+
+  .Tab .fav {
+    margin: 0;
+    inset-inline-start: var(--fl-pad);
+    inset-block-start: calc((var(--fl-row) - 16px) / 2);
+  }
+
+  /* Long titles fade out instead of being cut. */
+  .Tab .t-box {
+    mask-image: linear-gradient(to left, transparent, #000 18px);
+  }
+
+  /* Sidebery caps the title at its own line height (max-height); the row's
+   * height and line height centre it at every density without clipping
+   * descenders. */
+  .Tab .t-box,
+  .Tab .title {
+    height: var(--fl-row);
+    max-height: none;
+  }
+
+  .Tab .title {
+    padding-block: 0;
+    padding-inline: calc(var(--fl-pad) + 16px + var(--fl-gap)) 0;
+    text-indent: 0;
+    font-size: var(--fl-font);
+    line-height: var(--fl-row);
+  }
+
+  .Tab[data-active="true"] .title {
+    font-weight: 500;
+  }
+
+  .Tab .close {
+    inset-block-start: calc((var(--fl-row) - 24px) / 2);
+    inset-inline-end: 4px;
+    width: 24px;
+    height: 24px;
+    max-width: none;
+    border-radius: calc(var(--fl-r) - 2px);
+  }
+
+  .Tab:hover .t-box {
+    mask-image: linear-gradient(to left, transparent 30px, #000 44px);
+  }
+
+  .Tab .progress-spinner {
+    color: var(--flow-primary);
+  }
+
+  /* Tree: indentation only, unless guides are on (below). */
+  .Tab .body::after {
+    display: none;
+  }
+
+  /* Container mark: off unless flow-ctx asks for one. */
+  .Tab .ctx {
+    display: none;
+  }
+}
+
+:root[flow][flow-close="always"] #root#root .Tab .close {
+  opacity: 1;
+}
+
+:root[flow][flow-close="always"] #root#root .Tab .t-box {
+  mask-image: linear-gradient(to left, transparent 30px, #000 44px);
+}
+
+:root[flow][flow-close="never"] #root#root .Tab .close {
+  display: none;
+}
+
+:root[flow][flow-close="never"] #root#root .Tab:hover .t-box {
+  mask-image: linear-gradient(to left, transparent, #000 18px);
+}
+
+/* A dot on the favicon's corner, ringed with the row colour. */
+:root[flow][flow-ctx="dot"] #root#root .Tab:not([data-container-color=""]) .ctx {
+  display: block;
+  inset-inline: calc(var(--fl-pad) + 11px) auto;
+  inset-block: calc((var(--fl-row) - 16px) / 2 + 11px) auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--fl-bg);
+}
+
+:root[flow][flow-ctx="dot"] #root#root .Tab[data-active="true"] .ctx {
+  box-shadow: 0 0 0 2px var(--fl-active);
+}
+
+/* A short bar on the row's leading edge. */
+:root[flow][flow-ctx="bar"] #root#root .Tab:not([data-container-color=""]) .ctx {
+  display: block;
+  inset-inline: 1px auto;
+  inset-block: calc(var(--fl-row) / 2 - 7px) auto;
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+}
+
+/* Guides: one line per ancestor, under each ancestor's favicon. Sidebery
+ * draws the extra levels as shadows of one line, an indent apart. */
+:root[flow][flow-guides]:not([flow-rail="narrow"]) #root#root .Tab[data-pin="false"]:not([data-lvl="0"]) .body::after {
+  display: block;
+  inset-block-start: calc(var(--tabs-margin) * -1);
+  inset-inline-start: calc(var(--fl-pad) + 7.5px - var(--fl-indent));
+  width: 1px;
+  height: calc(100% + var(--tabs-margin));
+}
+
+/* ── Pinned tabs ────────────────────────────────────────────── */
+:root[flow] #root#root .PinnedTabsBar {
+  padding: 0 0 6px;
+  margin-block-end: 6px;
+  gap: 0;
+  background: transparent;
+  box-shadow: 0 1px 0 var(--fl-line);
+}
+
+/* Grid mode (Sidebery's pinned list off): square tiles on the icon grid. */
+:root[flow] #root#root[data-pinned-tabs-list="false"] .PinnedTabsBar {
+  padding-inline: var(--fl-inset);
+  gap: 2px;
+
+  .tab-wrapper {
+    width: var(--fl-btn);
+  }
+
+  .Tab {
+    margin: 0;
+  }
+
+  .Tab .body {
+    width: var(--fl-btn);
+  }
+}
+
+/* ── Header: panels and Sidebery's buttons ──────────────────── */
+:root[flow] #root#root .NavigationBar {
+  padding: 6px var(--fl-inset) 6px;
+  background: transparent;
+  box-shadow: none;
+
+  .nav-item {
+    border-radius: var(--fl-r);
+    box-shadow: none;
+  }
+
+  .nav-item[data-active="true"] {
+    background-color: var(--fl-hover);
+    box-shadow: none;
+  }
+
+  /* The tab count next to the panel icon. */
+  .nav-item .len {
+    display: none;
+  }
+}
+
+/* ── New tab buttons ────────────────────────────────────────── */
+:root[flow] #root#root .new-tab-btns {
+  padding: 2px var(--fl-inset) 6px;
+  gap: 2px;
+
+  &::before {
+    box-shadow: 0 -1px 0 var(--fl-line);
+  }
+}
+
+:root[flow] #root#root .new-tab-btn {
+  flex: 0 0 auto;
+  width: var(--fl-btn);
+  height: var(--fl-row);
+  margin: 0;
+  border-radius: var(--fl-r);
+  background-color: transparent;
+  box-shadow: none;
+  opacity: 0.7;
+
+  &:hover {
+    opacity: 1;
+  }
+}
+
+/* ── Footer: closed tabs, bookmarks, history ────────────────── */
+:root[flow] #root#root .BottomBar {
+  padding: 6px var(--fl-inset);
+  gap: 2px;
+  justify-content: flex-start;
+  background-color: var(--fl-bg);
+  box-shadow: 0 -1px 0 var(--fl-line);
+
+  > * {
+    flex: 0 0 auto;
+    width: var(--fl-btn);
+    height: var(--fl-row);
+    border-radius: var(--fl-r);
+    background-color: transparent;
+    box-shadow: none;
+  }
+}
+
+/* ── Resting rail ───────────────────────────────────────────── *
+ * Only the first --flow-rail pixels show: no indentation, so every favicon
+ * sits in the column, and no titles, which would show their first letter
+ * at the clip. The footer would show a lone button, so it hides without
+ * giving up its space. Opening, Sidebery's own transitions slide the indent
+ * back and fade the titles in while the clip uncovers the panel. */
+:root[flow][flow-layout="rail"][flow-rail="narrow"] #root#root {
+  --tabs-indent: 0px;
+
+  .BottomBar,
+  .Tab .close {
+    visibility: hidden;
+  }
+
+  .Tab .t-box,
+  .Tab .ctx {
+    opacity: 0;
+  }
+}
+
+/* ── Motion ─────────────────────────────────────────────────── */
+:root[flow][flow-motion="off"] #root#root {
+  --d-swift: 0s;
+  --d-fast: 0s;
+  --d-norm: 0s;
+  --d-slow: 0s;
+}
+
+:root[flow][flow-motion="reduced"] #root#root {
+  --d-swift: 0.06s;
+  --d-fast: 0.08s;
+  --d-norm: 0.1s;
+  --d-slow: 0.14s;
+}

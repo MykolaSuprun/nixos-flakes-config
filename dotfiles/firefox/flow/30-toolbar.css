@@ -1,0 +1,222 @@
+/* The toolbar: a floating bar over the page (B4), a centred command bar
+ * while the address field has keyboard focus, and the address rows at the
+ * top of the panel column in Docked (B7).
+ *
+ * Radii are concentric: the bar's radius is the controls' radius plus the
+ * padding around them, so buttons and field sit evenly inside it. */
+
+:root[flow]:not([customizing], [inDOMFullscreen]) {
+  #navigator-toolbox {
+    --flow-tb-pad: calc((var(--flow-tb) - var(--flow-ctl)) / 2);
+    --urlbar-height: var(--flow-ctl);
+    --urlbar-min-height: var(--flow-ctl);
+    --urlbar-container-padding-block: 0px;
+    --toolbarbutton-inner-padding: calc((var(--flow-ctl) - 16px) / 2);
+    --toolbarbutton-outer-padding: 0px;
+    --toolbar-start-end-padding: 0px;
+    --toolbar-background-color: transparent !important;
+    position: fixed !important;
+    z-index: 10 !important;
+    margin: 0 !important;
+    border: none !important;
+    overflow: visible !important;
+    color: var(--flow-text);
+  }
+
+  #nav-bar {
+    min-height: var(--flow-tb) !important;
+    padding: var(--flow-tb-pad) !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  #nav-bar-customization-target {
+    gap: 2px;
+  }
+
+  #urlbar-container {
+    padding-block: 0 !important;
+    margin-inline: 4px !important;
+  }
+
+  #urlbar {
+    --urlbar-icon-border-radius: calc(var(--flow-r-ctl) - 2px);
+  }
+
+  #urlbar:not([breakout-extend]) > .urlbar-background {
+    border-radius: var(--flow-r-ctl) !important;
+    box-shadow: none !important;
+    outline-width: 0 !important;
+  }
+
+  /* ── Floating bar (every layout but Docked with a panel) ── */
+  &:not([flow-layout="docked"][flow-sidebar="open"]):not([flow-cmd]) #navigator-toolbox {
+    inset-block-start: var(--flow-inset) !important;
+    inset-inline: calc(var(--flow-pl) + var(--flow-inset)) var(--flow-inset) !important;
+    border-radius: calc(var(--flow-r-ctl) + var(--flow-tb-pad)) !important;
+    background: var(--flow-mat) !important;
+    backdrop-filter: var(--flow-blur);
+    box-shadow: var(--flow-shadow) !important;
+    /* A short drop with a fade: visible from the first frame. */
+    translate: var(--flow-tb-away, 0 -14px);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      translate var(--flow-exit) var(--flow-ease-in),
+      opacity var(--flow-exit) linear,
+      inset-inline-start var(--flow-exit) var(--flow-ease-in);
+  }
+
+  &:not([flow-layout="docked"][flow-sidebar="open"]):not([flow-cmd]):is(
+      [flow-tb="peek"],
+      [flow-tb="grace"],
+      [flow-tb="open"],
+      [flow-peek]
+    )
+    #navigator-toolbox {
+    translate: none;
+    opacity: 1;
+    pointer-events: auto;
+    transition:
+      translate var(--flow-enter) var(--flow-ease-out),
+      opacity var(--flow-fade) linear,
+      inset-inline-start var(--flow-enter) var(--flow-ease-out);
+  }
+
+  /* Rail: with the panel out as well, the bar starts after it. */
+  &[flow-layout="rail"]:is([flow-sb="peek"], [flow-sb="grace"], [flow-sb="open"], [flow-peek]):not(
+      [flow-cmd]
+    )
+    #navigator-toolbox {
+    inset-inline-start: calc(var(--flow-sbw) + var(--flow-inset)) !important;
+  }
+
+  /* ── Docked: two rows at the top of the panel column ────── */
+  &[flow-layout="docked"][flow-sidebar="open"]:not([flow-cmd]) {
+    #navigator-toolbox {
+      inset-block-start: 0 !important;
+      inset-inline-start: 0 !important;
+      width: var(--flow-sbw) !important;
+      padding: 6px 6px 2px !important;
+      box-sizing: border-box;
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+
+    #nav-bar {
+      position: relative;
+      padding: 0 !important;
+      align-items: flex-start !important;
+    }
+
+    /* Row 1: the address field; row 2: the buttons, with the app menu
+     * button placed at the row's end. */
+    #nav-bar-customization-target {
+      flex-wrap: wrap !important;
+      flex: 1 1 100% !important;
+      row-gap: 4px;
+    }
+
+    #urlbar-container {
+      order: -1;
+      flex: 1 1 100% !important;
+      width: 100% !important;
+      max-width: none !important;
+      margin: 0 !important;
+    }
+
+    #stop-reload-button {
+      margin-inline-end: auto !important;
+    }
+
+    #nav-bar-customization-target > :last-child:not(#urlbar-container) {
+      margin-inline-end: calc(var(--flow-ctl) + 2px) !important;
+    }
+
+    #PanelUI-button {
+      position: absolute;
+      inset-inline-end: 0;
+      inset-block-end: 0;
+    }
+
+    #nav-bar-overflow-button {
+      display: none !important;
+    }
+
+    /* The row is narrow and the address comes first: page actions and the
+     * container's name show only while the field is in use (Ctrl+D still
+     * bookmarks). */
+    #urlbar:not([focused]) {
+      #page-action-buttons > :not(#userContext-icons, #star-button-box:has([starred])),
+      #userContext-label {
+        display: none !important;
+      }
+    }
+
+    /* An insecure page keeps the red icon, not the "Not Secure" text. */
+    #identity-box:is(.notSecureText, .certErrorPage) #identity-icon-label {
+      display: none !important;
+    }
+
+    #identity-box:is(.notSecure, .notSecureText, .certErrorPage) #identity-icon {
+      fill: var(--flow-error) !important;
+    }
+  }
+
+  /* ── Command bar ───────────────────────────────────────── *
+   * The toolbox becomes an invisible anchor at the centre; the address
+   * field's own expanded popover (with its results) is the bar, so field
+   * and results are one surface. Opacity only: the popover is anchored to
+   * the field and must not chase a transform. */
+  &[flow-cmd] {
+    #navigator-toolbox {
+      --urlbar-height: 44px;
+      --urlbar-min-height: 44px;
+      inset-block-start: 14vh !important;
+      inset-inline: max(16px, calc(50vw - 320px)) !important;
+      width: auto !important;
+      padding: 0 !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      translate: none !important;
+      opacity: 1;
+      pointer-events: auto;
+      animation: flow-fade-in var(--flow-enter) var(--flow-ease-out);
+    }
+
+    #nav-bar {
+      padding: 0 !important;
+    }
+
+    #nav-bar > :not(#nav-bar-customization-target),
+    #nav-bar-customization-target > :not(#urlbar-container) {
+      display: none !important;
+    }
+
+    #urlbar-container {
+      flex: 1 1 auto !important;
+      max-width: none !important;
+      margin: 0 !important;
+    }
+
+    #urlbar {
+      font-size: 1.1em;
+    }
+
+    #urlbar > .urlbar-background {
+      border: none !important;
+      outline: none !important;
+      border-radius: var(--flow-r-cmd) !important;
+      background: var(--flow-mat) !important;
+      backdrop-filter: var(--flow-blur);
+      box-shadow: var(--flow-shadow-cmd) !important;
+    }
+  }
+}
+
+@keyframes flow-fade-in {
+  from {
+    opacity: 0;
+  }
+}

@@ -1,0 +1,17 @@
+/* Firefox Flow — chrome stylesheet.
+ *
+ * Loaded by the Flow engine (dotfiles/firefox/engine) into every browser
+ * window as an author sheet, after the Nix-generated ../flow-palette.css. The
+ * engine inlines the @import lines below; edit a part and press "Reload
+ * styles" in Flow Studio (or call FlowEngine.reloadStyles()) to see it.
+ *
+ * Every rule is scoped to :root[flow]. The engine sets that attribute, so if
+ * it fails to start nothing here hides any chrome. */
+
+@import url("00-tokens.css");
+@import url("10-reset.css");
+@import url("20-panel.css");
+@import url("30-toolbar.css");
+@import url("40-overlays.css");
+@import url("50-motion.css");
+@import url("60-strips.css");

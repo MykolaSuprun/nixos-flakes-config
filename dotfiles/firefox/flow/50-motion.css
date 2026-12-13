@@ -1,0 +1,47 @@
+/* Motion: normal slides, reduced fades, off is instant. The system's
+ * reduced-motion setting turns normal into reduced. */
+
+:root[flow][flow-motion="reduced"] {
+  --flow-enter: 100ms;
+  --flow-exit: 80ms;
+  --flow-fade: 80ms;
+  --flow-sb-away: 0 0;
+  --flow-tb-away: 0 0;
+  --flow-bt-away: 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[flow][flow-motion="normal"] {
+    --flow-enter: 100ms;
+    --flow-exit: 80ms;
+    --flow-fade: 80ms;
+    --flow-sb-away: 0 0;
+    --flow-tb-away: 0 0;
+  --flow-bt-away: 0 0;
+  }
+}
+
+:root[flow][flow-motion="off"] {
+  --flow-enter: 0s;
+  --flow-exit: 0s;
+  --flow-fade: 0s;
+  --flow-sb-away: 0 0;
+  --flow-tb-away: 0 0;
+  --flow-bt-away: 0 0;
+
+  #sidebar-box,
+  #navigator-toolbox,
+  #flow-scrim,
+  #flow-keyguide,
+  #flow-secmark {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  #flow-progress::after {
+    animation: none !important;
+    inset-inline: 0;
+    width: auto;
+    opacity: 0.6;
+  }
+}

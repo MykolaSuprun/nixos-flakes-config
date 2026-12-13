@@ -1,0 +1,109 @@
+/* The panel: Firefox's sidebar box with Sidebery inside, per layout.
+ *
+ *   Compact, Focus   a floating card off the window edge; slides in
+ *   Rail             a column of favicons; the full-width panel is always
+ *                    laid out and a clip uncovers it, so expanding costs no
+ *                    reflow and nothing inside moves
+ *   Docked           a column that takes space and carries the address rows
+ *
+ * Visible = flow-sb peek | grace | open, or the peek key held. */
+
+:root[flow]:not([customizing], [inDOMFullscreen]) {
+  #sidebar-box {
+    --flow-panel-shadow: 0 10px 28px color-mix(in srgb, var(--flow-shade) 85%, transparent), var(--flow-ring);
+  }
+
+  /* ── Compact and Focus ─────────────────────────────────── */
+  &:is([flow-layout="compact"], [flow-layout="focus"]) #sidebar-box {
+    position: absolute !important;
+    inset-block: var(--flow-inset) !important;
+    inset-inline-start: var(--flow-inset) !important;
+    width: var(--flow-sbw) !important;
+    z-index: 6 !important;
+    overflow: clip;
+    border-radius: var(--flow-r-panel) !important;
+    box-shadow: var(--flow-panel-shadow) !important;
+    translate: var(--flow-sb-away, calc(-100% - var(--flow-inset) - 32px) 0);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      translate var(--flow-exit) var(--flow-ease-in),
+      opacity var(--flow-exit) linear,
+      inset-block-start var(--flow-exit) var(--flow-ease-in);
+  }
+
+  &:is([flow-layout="compact"], [flow-layout="focus"]):is(
+      [flow-sb="peek"],
+      [flow-sb="grace"],
+      [flow-sb="open"],
+      [flow-peek]
+    )
+    #sidebar-box {
+    translate: none;
+    opacity: 1;
+    pointer-events: auto;
+    transition:
+      translate var(--flow-enter) var(--flow-ease-out),
+      opacity var(--flow-fade) linear,
+      inset-block-start var(--flow-enter) var(--flow-ease-out);
+  }
+
+  /* With the toolbar out as well, the card starts below it. */
+  &:is([flow-layout="compact"], [flow-layout="focus"]):is(
+      [flow-peek],
+      [flow-tb="peek"],
+      [flow-tb="grace"],
+      [flow-tb="open"]
+    )
+    #sidebar-box {
+    inset-block-start: calc(var(--flow-inset) * 2 + var(--flow-toolbox-h, var(--flow-tb))) !important;
+  }
+
+  /* ── Rail ──────────────────────────────────────────────── */
+  &[flow-layout="rail"] {
+    #tabbrowser-tabbox {
+      margin-inline-start: var(--flow-rail) !important;
+    }
+
+    /* Without a sidebar panel there is no rail. */
+    &[flow-sidebar="closed"] #tabbrowser-tabbox {
+      margin-inline-start: 0 !important;
+    }
+
+    #sidebar-box {
+      position: absolute !important;
+      inset-block: 0 !important;
+      inset-inline-start: 0 !important;
+      width: var(--flow-sbw) !important;
+      z-index: 6 !important;
+      overflow: clip;
+      border-start-end-radius: var(--flow-r-panel) !important;
+      border-end-end-radius: var(--flow-r-panel) !important;
+      box-shadow: var(--flow-panel-shadow) !important;
+      /* Absolute lengths on both ends, so the clip interpolates. The open
+       * clip reaches past the box for the shadow. */
+      clip-path: inset(0 calc(var(--flow-sbw) - var(--flow-rail)) 0 0);
+      transition: clip-path var(--flow-exit) var(--flow-ease-in);
+    }
+
+    &:is([flow-sb="peek"], [flow-sb="grace"], [flow-sb="open"], [flow-peek]) #sidebar-box {
+      clip-path: inset(0 -40px 0 0);
+      transition: clip-path var(--flow-enter) var(--flow-ease-out);
+    }
+  }
+
+  /* ── Docked ────────────────────────────────────────────── */
+  &[flow-layout="docked"] #sidebar-box {
+    position: relative !important;
+    width: var(--flow-sbw) !important;
+    z-index: 1 !important;
+    background: var(--flow-low) !important;
+    /* Room for the address rows, which the toolbox draws over this column. */
+    padding-block-start: var(--flow-toolbox-h, calc(var(--flow-tb) * 2)) !important;
+    transition: none;
+  }
+
+  &[flow-layout="docked"] #sidebar {
+    background-color: var(--flow-low) !important;
+  }
+}

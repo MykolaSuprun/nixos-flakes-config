@@ -292,12 +292,23 @@ shellcheck, shfmt, ruff); `nix flake check` enforces it and builds every host.
 
 ---
 
-## ChatGPT desktop
+## ChatGPT desktop + Codex CLI (latest upstream overlays)
 
-`modules/desktop/chatgpt.nix` installs the nixpkgs desktop app when
-`myconf.chatgpt.enable` is set (currently on geks-nixos). The nixpkgs launcher
-stages bundled plugins in a writable cache. Until the locked unstable Tectonic
-build is fixed, the module selects the same Tectonic version from stable.
+`overlays/chatgpt.nix` and `overlays/codex.nix` pin the latest upstream
+OpenAI releases ahead of the locked nixpkgs (as of 2026-12-11: ChatGPT
+26.1209.22210 + primary runtime 26.1209.12334; Codex CLI 0.177.1 vs locked
+26.1123.101703 / 0.174.0). Both are thin attr overrides of nixpkgs'
+packaging — chatgpt replaces `passthru.sources` (app deb + primary runtime)
+and retargets two drifted bundle anchors; codex bumps version/src/
+buildCommit/cargoHash of the source build. Bump procedures are documented
+in each overlay's header.
+
+`modules/desktop/chatgpt.nix` installs the app when `myconf.chatgpt.enable`
+is set (currently on geks-nixos). The nixpkgs launcher stages bundled
+plugins in a writable cache. Until the locked unstable Tectonic build is
+fixed, the module selects the same Tectonic version from stable. Codex
+ships via `modules/dev/packages.nix` (`pkgs.codex`), and ChatGPT embeds
+that same overlayed `codex`/`codex-code-mode-host`.
 
 The nixpkgs package uses the desktop's `NIXOS_OZONE_WL` setting and does not
 include the former custom pet window rule or the XWayland preference, so pet
